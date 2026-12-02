@@ -19,15 +19,19 @@ MCC_HDR = $(wildcard $(COMP_SRC)/*.h)
 POLITICA  ?= 0
 QUANTUM   ?= 4
 INTERVALO ?= 4000
+SUBST     ?= 0
+QUADROS   ?= 0
 
 PROG0_PAGINAS = 3
 PROG1_PAGINAS = 1
 PROG2_PAGINAS = 1
 PROG3_PAGINAS = 1
+PROG4_PAGINAS = 5
 PROG0_SETOR = 0
 PROG1_SETOR = 3
 PROG2_SETOR = 4
 PROG3_SETOR = 5
+PROG4_SETOR = 6
 
 all: tools $(BUILD)/kernel.mob $(BUILD)/disco.img
 
@@ -55,10 +59,12 @@ $(BUILD)/config.h: FORCE | $(BUILD)
 	@printf '#ifndef CONFIG_H\n#define CONFIG_H\n' > $@.tmp
 	@printf '#define POLITICA %s\n#define QUANTUM %s\n#define INTERVALO %s\n' \
 		'$(POLITICA)' '$(QUANTUM)' '$(INTERVALO)' >> $@.tmp
+	@printf '#define SUBST %s\n#define QUADROS %s\n' '$(SUBST)' '$(QUADROS)' >> $@.tmp
 	@printf '#define PROG0_FACE 0\n#define PROG0_TRILHA 0\n#define PROG0_SETOR %s\n#define PROG0_PAGINAS %s\n' '$(PROG0_SETOR)' '$(PROG0_PAGINAS)' >> $@.tmp
 	@printf '#define PROG1_FACE 0\n#define PROG1_TRILHA 0\n#define PROG1_SETOR %s\n#define PROG1_PAGINAS %s\n' '$(PROG1_SETOR)' '$(PROG1_PAGINAS)' >> $@.tmp
 	@printf '#define PROG2_FACE 0\n#define PROG2_TRILHA 0\n#define PROG2_SETOR %s\n#define PROG2_PAGINAS %s\n' '$(PROG2_SETOR)' '$(PROG2_PAGINAS)' >> $@.tmp
 	@printf '#define PROG3_FACE 0\n#define PROG3_TRILHA 0\n#define PROG3_SETOR %s\n#define PROG3_PAGINAS %s\n' '$(PROG3_SETOR)' '$(PROG3_PAGINAS)' >> $@.tmp
+	@printf '#define PROG4_FACE 0\n#define PROG4_TRILHA 0\n#define PROG4_SETOR %s\n#define PROG4_PAGINAS %s\n' '$(PROG4_SETOR)' '$(PROG4_PAGINAS)' >> $@.tmp
 	@printf '#endif\n' >> $@.tmp
 	@cmp -s $@.tmp $@ && rm -f $@.tmp || mv -f $@.tmp $@
 
@@ -78,6 +84,8 @@ $(BUILD)/u2.asm: $(USR)/u2.c $(MCC)
 	$(MCC) $< -o $@
 $(BUILD)/u3.asm: $(USR)/u3.c $(MCC)
 	$(MCC) $< -o $@
+$(BUILD)/u4.asm: $(USR)/u4.c $(MCC)
+	$(MCC) $< -o $@
 
 $(BUILD)/init.mob: $(USR)/ponte_usuario.asm $(BUILD)/init.asm $(MONTADOR)
 	$(MONTADOR) $(USR)/ponte_usuario.asm $(BUILD)/init.asm -o $@
@@ -87,6 +95,8 @@ $(BUILD)/u2.mob: $(USR)/ponte_usuario.asm $(BUILD)/u2.asm $(MONTADOR)
 	$(MONTADOR) $(USR)/ponte_usuario.asm $(BUILD)/u2.asm -o $@
 $(BUILD)/u3.mob: $(USR)/ponte_usuario.asm $(BUILD)/u3.asm $(MONTADOR)
 	$(MONTADOR) $(USR)/ponte_usuario.asm $(BUILD)/u3.asm -o $@
+$(BUILD)/u4.mob: $(USR)/ponte_usuario.asm $(BUILD)/u4.asm $(MONTADOR)
+	$(MONTADOR) $(USR)/ponte_usuario.asm $(BUILD)/u4.asm -o $@
 
 $(BUILD)/init.bin: $(BUILD)/init.mob $(MOB2BIN)
 	$(MOB2BIN) $< 1536 $@
@@ -96,9 +106,11 @@ $(BUILD)/u2.bin: $(BUILD)/u2.mob $(MOB2BIN)
 	$(MOB2BIN) $< 512 $@
 $(BUILD)/u3.bin: $(BUILD)/u3.mob $(MOB2BIN)
 	$(MOB2BIN) $< 512 $@
+$(BUILD)/u4.bin: $(BUILD)/u4.mob $(MOB2BIN)
+	$(MOB2BIN) $< 2560 $@
 
-$(BUILD)/disco.img: $(BUILD)/init.bin $(BUILD)/u1.bin $(BUILD)/u2.bin $(BUILD)/u3.bin
-	cat $(BUILD)/init.bin $(BUILD)/u1.bin $(BUILD)/u2.bin $(BUILD)/u3.bin > $@
+$(BUILD)/disco.img: $(BUILD)/init.bin $(BUILD)/u1.bin $(BUILD)/u2.bin $(BUILD)/u3.bin $(BUILD)/u4.bin
+	cat $(BUILD)/init.bin $(BUILD)/u1.bin $(BUILD)/u2.bin $(BUILD)/u3.bin $(BUILD)/u4.bin > $@
 
 run: $(BUILD)/kernel.mob $(BUILD)/disco.img $(SIM)
 	$(SIM) $(BUILD)/kernel.mob -D $(BUILD)/disco.img

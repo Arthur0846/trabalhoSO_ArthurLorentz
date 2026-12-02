@@ -26,7 +26,7 @@
 #define QUADROS_MEMORIA 2048
 #define QUADROS_RESERVADOS 128
 
-#define DADOS_PAGINAS 4
+#define DADOS_PAGINAS 2
 #define MAX_COD_PAGINAS 32
 #define MAX_DAD_PAGINAS 40
 
@@ -34,6 +34,19 @@
 #define PT_RO      1
 #define PT_RW      2
 #define PT_RW_DIRTY 3
+
+#define SUBST_FIFO 0
+#define SUBST_LRU  1
+
+#ifndef SUBST
+#define SUBST SUBST_FIFO
+#endif
+
+#ifndef QUADROS
+#define QUADROS 0
+#endif
+
+#define MAX_QUADROS_GERENCIADOS 64
 
 #define SR_USUARIO_PAG 0x4000
 
@@ -44,7 +57,7 @@ struct Programa {
     int paginas;
 };
 
-#define N_PROGRAMAS 4
+#define N_PROGRAMAS 5
 struct Programa programas[N_PROGRAMAS];
 
 struct Processo {
@@ -110,7 +123,23 @@ int int_tipo[16];
 int pid_init;
 int relatorio_impresso;
 
+struct QuadroInfo {
+    int ocupado;
+    int fixo;
+    int slot;
+    int vpn;
+    int lba;
+    int ordem;
+    int idade;
+};
+
 int quadros_bitmap[128];
+struct QuadroInfo qinfo[MAX_QUADROS_GERENCIADOS];
+int quadros_limite;
+int fifo_contador;
+int total_substituicoes;
+int total_writebacks;
+int total_faltas;
 int kernel_pt[256];
 #define JANELA_VPN 255
 #define JANELA_VA  ((int *) 0xFE00)
@@ -212,6 +241,9 @@ int bitmap_get(int q)
     return 0;
 }
 
+void disco_le_lba(int lba, int quadro);
+void disco_escreve_lba(int lba, int quadro);
+
 void quadros_inicializa(void)
 {
     int i;
@@ -221,24 +253,136 @@ void quadros_inicializa(void)
     for (i = 0; i < QUADROS_RESERVADOS; i++) {
         bitmap_set(i);
     }
+    quadros_limite = QUADROS;
+    if (quadros_limite <= 0 || quadros_limite > MAX_QUADROS_GERENCIADOS) {
+        quadros_limite = MAX_QUADROS_GERENCIADOS;
+    }
+    for (i = 0; i < MAX_QUADROS_GERENCIADOS; i++) {
+        qinfo[i].ocupado = 0;
+        qinfo[i].fixo = 0;
+        qinfo[i].slot = -1;
+        qinfo[i].vpn = 0;
+        qinfo[i].lba = 0;
+        qinfo[i].ordem = 0;
+        qinfo[i].idade = 0;
+    }
+    fifo_contador = 0;
 }
 
-int aloca_quadro(void)
+int escolhe_vitima(void)
 {
     int i;
-    for (i = QUADROS_RESERVADOS; i < QUADROS_MEMORIA; i++) {
-        if (bitmap_get(i) == 0) {
-            bitmap_set(i);
-            return i;
+    int melhor;
+
+    melhor = -1;
+    for (i = 0; i < quadros_limite; i++) {
+        if (qinfo[i].ocupado && !qinfo[i].fixo) {
+            if (melhor < 0) {
+                melhor = i;
+            } else if (SUBST == SUBST_LRU) {
+                if (qinfo[i].idade < qinfo[melhor].idade ||
+                    (qinfo[i].idade == qinfo[melhor].idade &&
+                     qinfo[i].ordem < qinfo[melhor].ordem)) {
+                    melhor = i;
+                }
+            } else {
+                if (qinfo[i].ordem < qinfo[melhor].ordem) {
+                    melhor = i;
+                }
+            }
         }
     }
-    return -1;
+    return melhor;
+}
+
+int substitui_quadro(int novo_slot, int novo_vpn, int novo_lba, int fixo)
+{
+    int idx;
+    int q;
+    int dono;
+    int vpn_antigo;
+    int ent;
+    int tipo;
+
+    idx = escolhe_vitima();
+    if (idx < 0) {
+        return -1;
+    }
+    q = QUADROS_RESERVADOS + idx;
+    dono = qinfo[idx].slot;
+    vpn_antigo = qinfo[idx].vpn;
+    ent = processos[dono].pt[vpn_antigo];
+    tipo = (ent >> 14) & 3;
+    if (tipo == PT_RW_DIRTY) {
+        disco_escreve_lba(qinfo[idx].lba, q);
+        total_writebacks = total_writebacks + 1;
+    }
+    processos[dono].pt[vpn_antigo] = 0;
+    processos[dono].quadros_codigo[vpn_antigo] = -1;
+    total_substituicoes = total_substituicoes + 1;
+
+    qinfo[idx].ocupado = 1;
+    qinfo[idx].fixo = fixo;
+    qinfo[idx].slot = novo_slot;
+    qinfo[idx].vpn = novo_vpn;
+    qinfo[idx].lba = novo_lba;
+    qinfo[idx].ordem = fifo_contador;
+    fifo_contador = fifo_contador + 1;
+    qinfo[idx].idade = 0x4000;
+    return q;
+}
+
+int aloca_quadro_info(int fixo, int slot, int vpn, int lba)
+{
+    int i;
+    int q;
+    for (i = 0; i < quadros_limite; i++) {
+        q = QUADROS_RESERVADOS + i;
+        if (bitmap_get(q) == 0) {
+            bitmap_set(q);
+            qinfo[i].ocupado = 1;
+            qinfo[i].fixo = fixo;
+            qinfo[i].slot = slot;
+            qinfo[i].vpn = vpn;
+            qinfo[i].lba = lba;
+            qinfo[i].ordem = fifo_contador;
+            fifo_contador = fifo_contador + 1;
+            qinfo[i].idade = 0x4000;
+            return q;
+        }
+    }
+    return substitui_quadro(slot, vpn, lba, fixo);
 }
 
 void libera_quadro(int q)
 {
-    if (q >= QUADROS_RESERVADOS && q < QUADROS_MEMORIA) {
+    int idx;
+    if (q >= QUADROS_RESERVADOS && q < QUADROS_RESERVADOS + quadros_limite) {
         bitmap_clr(q);
+        idx = q - QUADROS_RESERVADOS;
+        qinfo[idx].ocupado = 0;
+        qinfo[idx].fixo = 0;
+    }
+}
+
+void lru_envelhece(void)
+{
+    int i;
+    int slot;
+    int vpn;
+    int ent;
+
+    for (i = 0; i < quadros_limite; i++) {
+        if (qinfo[i].ocupado && !qinfo[i].fixo) {
+            qinfo[i].idade = (qinfo[i].idade >> 1) & 0x3FFF;
+            slot = qinfo[i].slot;
+            vpn = qinfo[i].vpn;
+            ent = processos[slot].pt[vpn];
+            if ((ent & 0x2000) != 0) {
+                qinfo[i].idade = qinfo[i].idade | 0x4000;
+                processos[slot].pt[vpn] = ent & ~0x2000;
+            }
+        }
     }
 }
 
@@ -506,7 +650,7 @@ int cria_processo_do_programa(int prog, int arg, int prioridade)
     lba_base = (programas[prog].face * 40 + programas[prog].trilha) * 18 + programas[prog].setor;
 
     for (i = 0; i < programas[prog].paginas; i++) {
-        qd = aloca_quadro();
+        qd = aloca_quadro_info(1, slot, 128 + i, lba_base + i);
         if (qd < 0) { rollback_criacao(slot); return -1; }
         processos[slot].quadros_dados[i] = qd;
         processos[slot].n_dad = i + 1;
@@ -518,7 +662,7 @@ int cria_processo_do_programa(int prog, int arg, int prioridade)
         int pag;
         pag = programas[prog].paginas + i;
         if (pag >= 128) { rollback_criacao(slot); return -1; }
-        qd = aloca_quadro();
+        qd = aloca_quadro_info(1, slot, 128 + pag, 0);
         if (qd < 0) { rollback_criacao(slot); return -1; }
         processos[slot].quadros_dados[processos[slot].n_dad] = qd;
         processos[slot].n_dad = processos[slot].n_dad + 1;
@@ -903,6 +1047,20 @@ void so_relatorio(void)
         }
     }
     kernel_texto("\n");
+    if (SUBST == SUBST_LRU) {
+        kernel_texto("SUBST=LRU");
+    } else {
+        kernel_texto("SUBST=FIFO");
+    }
+    kernel_texto(" Q=");
+    kernel_num(quadros_limite);
+    kernel_texto(" faltas=");
+    kernel_num(total_faltas);
+    kernel_texto(" subst=");
+    kernel_num(total_substituicoes);
+    kernel_texto(" wb=");
+    kernel_num(total_writebacks);
+    kernel_texto("\n");
 }
 
 int fracao_quantum(int t_exec, int q)
@@ -996,6 +1154,9 @@ void so_relogio(int *quadro)
 {
     int_relogio = int_relogio + 1;
     int_tipo[10] = int_tipo[10] + 1;
+    if (SUBST == SUBST_LRU) {
+        lru_envelhece();
+    }
     so_trata_pendencias();
     if (processo_atual >= 0) {
         quantum_restante = quantum_restante - 1;
@@ -1082,18 +1243,19 @@ void so_falta_pagina(int *quadro)
         return;
     }
 
-    qc = aloca_quadro();
+    lba = (programas[prog].face * 40 + programas[prog].trilha) * 18 + programas[prog].setor + pag;
+    qc = aloca_quadro_info(0, processo_atual, pag, lba);
     if (qc < 0) {
         int_excecoes = int_excecoes + 1;
         mata_processo_atual_excecao(quadro, 5);
         return;
     }
 
-    lba = (programas[prog].face * 40 + programas[prog].trilha) * 18 + programas[prog].setor + pag;
     disco_le_lba(lba, qc);
     processos[processo_atual].quadros_codigo[pag] = qc;
     monta_entrada_pt(processos[processo_atual].pt, pag, PT_RO, qc);
     processos[processo_atual].faltas = processos[processo_atual].faltas + 1;
+    total_faltas = total_faltas + 1;
 }
 
 void configura_programas(void)
@@ -1129,6 +1291,12 @@ void configura_programas(void)
     programas[3].setor = PROG3_SETOR;
     programas[3].paginas = PROG3_PAGINAS;
 #endif
+#if N_PROGRAMAS > 4
+    programas[4].face = PROG4_FACE;
+    programas[4].trilha = PROG4_TRILHA;
+    programas[4].setor = PROG4_SETOR;
+    programas[4].paginas = PROG4_PAGINAS;
+#endif
 }
 
 void inicializa(int *quadro_boot)
@@ -1163,6 +1331,9 @@ void inicializa(int *quadro_boot)
     int_syscalls = 0;
     int_console = 0;
     int_excecoes = 0;
+    total_substituicoes = 0;
+    total_writebacks = 0;
+    total_faltas = 0;
     for (i = 0; i < 16; i++) {
         int_tipo[i] = 0;
     }

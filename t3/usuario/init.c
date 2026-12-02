@@ -62,6 +62,9 @@ void main(void)
     p1 = so_chama(SYS_CRIA_PROC, 3, 0, 0, 0);
     so_chama(SYS_ESPERA_PROC, p1, 0, 0, 0);
 
+    p1 = so_chama(SYS_CRIA_PROC, 4, 0, 0, 0);
+    so_chama(SYS_ESPERA_PROC, p1, 0, 0, 0);
+
     escreve("FIM\n");
     so_chama(SYS_MATA_PROC, -1, 0, 0, 0);
     for (;;) {
