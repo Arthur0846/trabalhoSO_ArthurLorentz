@@ -137,3 +137,25 @@ make distclean   # remove build/ e os seis binários entregues
 
 Não use o `make clean` da raiz do projeto Mancha, pois ele também apaga os
 `.mob` dos exemplos originais.
+
+## T3 — Paginação e processos de usuário
+
+SO sobre o Mancha com paginação em hardware (MMU com `s4 = pt`), isolamento de
+espaços virtuais a partir de `0`, proteção de memória (interrupções 1 e 5),
+carregamento sob demanda de código e substituição de páginas (FIFO e LRU por
+envelhecimento) com limitação configurável de quadros. O código está em `t3/` e
+a análise das métricas está em [`t3/RELATORIO.md`](t3/RELATORIO.md).
+
+### Como compilar e executar
+
+A partir de `t3/` (com `bios_mancha/`, `compilador_c/` e `simulador_completo/` na raiz):
+
+```sh
+cd t3
+make SUBST=1 QUADROS=14
+make run
+```
+
+- `SUBST=0` seleciona **FIFO** (padrão); `SUBST=1` seleciona **LRU** por envelhecimento.
+- `QUADROS=N` limita a `N` os quadros disponíveis para processos de usuário (`QUADROS=0` usa o máximo de 64 quadros).
+- Para execução sem interface `ncurses` (coleta de métricas), compile e execute `run_headless.c` apontando para `build/kernel.mob` e `-D build/disco.img`.
