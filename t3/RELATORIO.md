@@ -22,9 +22,11 @@ t3/
 
 ## 1. Decisões de projeto
 
-### Parte I — Paginação e isolamento
+### Parte I — Paginação e isolamento (embutida na Parte II)
+- No código entregue, a Parte I não possui um modo separado de pré-carga total: ela está embutida na Parte II, mantendo exatamente o mesmo isolamento, tabelas de páginas e proteção, diferenciando-se apenas pelo carregamento das páginas de código sob demanda.
 - **Espaço virtual próprio a partir de `0`:** todos os programas de usuário são compilados com `mcc` e montados isoladamente sem `.org`, iniciando em `ip = 0` via `ponte_usuario.asm` (`jmp _f_main`) com `SR = 0x4000` (`S=0`, `P=1`, `I=0`, `D=0`) e `s4` apontando para `processos[slot].pt`.
-- **Mapeamento e proteção:** as entradas `0..n_cod-1` mapeiam páginas de código como somente leitura (`PT_RO`, tipo `1`); as entradas `128..128+n_cod-1` mapeiam as páginas de dados/literais do programa como `PT_RO`, e `128+n_cod..128+n_cod+DADOS_PAGINAS-1` (`DADOS_PAGINAS = 2`, 1 KB) mapeiam pilha/dados graváveis como `PT_RW` (tipo `2`). As demais entradas permanecem `0` (`PT_AUSENTE`).
+- **Mapeamento e proteção:** as entradas `0..n_cod-1` mapeiam páginas de código como somente leitura (`PT_RO`, tipo `1`); as entradas `128..128+n_cod-1` mapeiam as páginas de dados/literais do programa como `PT_RO`, e `128+n_cod..128+n_cod+DADOS_PAGINAS-1` (`DADOS_PAGINAS = 2`, 1 KB) mapeiam pilha/dados graváveis como `PT_RW` (tipo `2`). O hardware do Mancha promove automaticamente entradas tipo `2` para tipo `3` (*modificada*) na primeira escrita (`traduz()` em `cpu.c`), mantendo comportamento idêntico ao mapeamento inicial em tipo `3` com semântica limpa. As demais entradas permanecem `0` (`PT_AUSENTE`).
+- **Cópia do programa na metade de dados:** como a MMU do Mancha não informa o endereço causador da falta em acessos a dados (que usam entradas `128+página`), tudo o que pode ser lido como dado — incluindo literais e constantes em `.data` — precisa estar mapeado desde a criação. Por isso, cada processo carrega na criação uma cópia somente leitura (`PT_RO`) dessas `n_cod` páginas na metade de dados, enquanto a metade de código (`0..n_cod-1`) fica sob demanda. Isso explica os 12 quadros fixos de dados quando `init` (`3+2`) e `u4` (`5+2`) coexistem e por que o ganho inicial do *demand paging* se restringe às páginas de código.
 - **Acesso a quadros acima de 64 KB:** como os quadros de usuário ficam a partir do quadro `128` (endereço físico `0x10000`), o kernel utiliza `kernel_pt` com mapeamento identidade nos primeiros 64 KB e uma janela temporária no endereço virtual `0xFE00` (`janela_liga`/`janela_desliga` em `src/ponte.asm`), alternando `s4` e `SR.P` atomicamente via `rete` para zerar quadros físicos.
 - **Vetor de interrupção 5:** `_kernel_inicio` instala `_exc_pagina` no endereço físico `40` (campo `ip` da entrada 5 do vetor) antes de entrar no primeiro processo de usuário.
 
@@ -37,7 +39,7 @@ t3/
 - **Elegibilidade:** como páginas de dados não podem ser recarregadas sob demanda após remoção, apenas quadros de código (`fixo == 0`) são elegíveis para substituição; quadros de dados permanecem fixos (`fixo == 1`) enquanto o processo existir.
 - **FIFO (`SUBST=0`) e LRU (`SUBST=1`):** cada quadro gerenciado em `qinfo[MAX_QUADROS_GERENCIADOS]` mantém `ordem` (sequência de alocação para FIFO) e `idade` (contador de 15 bits para LRU). Em `so_relogio`, `lru_envelhece()` desloca `idade` 1 bit à direita, soma `0x4000` se o bit de acesso (`0x2000`) estiver ativo na tabela de páginas do dono e zera esse bit na entrada.
 - **Write-back (`tipo == 3`):** ao escolher uma vítima em `substitui_quadro()`, se o tipo da entrada na tabela do processo dono for `PT_RW_DIRTY` (`3`), o quadro é gravado de volta no disco via `disco_escreve_lba()` e `total_writebacks` é incrementado; tipos `1` (`PT_RO`) e `2` (`PT_RW`) são descartados diretamente. Como apenas páginas de código (`PT_RO`) são substituíveis nesta arquitetura, `wb` permanece `0` nas execuções normais.
-- **Limite artificial (`QUADROS`):** `quadros_inicializa()` restringe a alocação de quadros de usuário a `QUADROS` quadros (a partir do quadro físico `128`).
+- **Limite artificial (`QUADROS`):** `quadros_inicializa()` restringe a alocação de quadros de usuário a `QUADROS` quadros (a partir do quadro físico `128`). O bitmap físico (`quadros_bitmap[128]`) cobre todos os 2048 quadros (1 MB), mas a tabela de metadados `qinfo` usa o teto de `MAX_QUADROS_GERENCIADOS = 64` quadros como escolha de tamanho de tabela (valores de `QUADROS` maiores que `64` ou `<= 0` são limitados a `64` sem aviso), mantendo a tabela compacta e a varredura do LRU compatível com o intervalo do relógio.
 
 ## 2. Experimentos: FIFO vs. LRU e limite mínimo de quadros
 
@@ -60,7 +62,18 @@ A carga principal para comparação é o processo `p6` (`u4.c`, 5 páginas de c�
 2. **Efeito da redução de `Q`:** de `Q = 20` até `Q = 16`, a maior parte das páginas ativas ainda cabe em memória e há poucas substituições. Entre `Q = 15` e `Q = 13`, a redução de cada quadro disponível provoca crescimento acentuado no número de faltas de página (`38 → 164 → 391` no FIFO; `36 → 152 → 391` no LRU) e no tempo total de execução.
 3. **Comparação FIFO vs. LRU:**
    - **Faltas de página:** sob contenção intermediária (`Q = 16, 15, 14`), o **LRU** apresentou menos faltas que o FIFO (ex.: `152` vs. `164` em `Q = 14`), pois preserva as páginas quentes (`quente1`/`quente2`) marcadas pelo bit de acesso da MMU enquanto substitui as páginas frias. Com `Q = 13` (apenas 1 quadro de código), ambos empatam em `391` faltas porque toda troca exige substituir o único quadro existente.
-   - **Tempo total (`SO t`):** no simulador do Mancha, `disp_tick` avança também durante o atendimento das interrupções. Como `lru_envelhece()` percorre `qinfo` dentro de `so_relogio` a cada `4000` instruções, o *overhead* do envelhecimento reduz a fração de instruções úteis por tick, fazendo o `SO t` do LRU ser maior que o do FIFO mesmo quando o LRU realiza menos faltas e menos leituras de disco.
+   - **Tempo total (`SO t`):** no simulador do Mancha, `disp_tick` avança também durante o atendimento das interrupções. Como `lru_envelhece()` percorre `qinfo` dentro de `so_relogio` a cada `4000` instruções, o *overhead* do código do próprio SO no atendimento do relógio reduz a fração de instruções úteis de usuário por tick — explicando por que, mesmo sem substituições (`Q = 20`), o LRU registra `404000` instruções totais contra `240000` do FIFO, embora realize menos faltas e menos leituras de disco sob contenção.
+
+### Trade-off com intervalo maior (`Q = 14`, `INTERVALO = 16000`)
+
+Espaçando a interrupção de relógio para `INTERVALO = 16000` (um intervalo 4× maior), o impacto de `lru_envelhece()` no tempo total diminui e o LRU passa a compensar tanto em faltas quanto em tempo total:
+
+| `Q = 14`, `INTERVALO = 16000` | Faltas totais (`p6`) | Substituições | Tempo total (`SO t`) |
+| --- | --- | --- | --- |
+| FIFO (`SUBST=0`) | `164` (`p6 f=154`) | `156` | `704000` |
+| LRU (`SUBST=1`) | `117` (`p6 f=108`) | `109` | `640000` |
+
+Enquanto o FIFO mantém exatamente as mesmas `164` faltas vistas com `INTERVALO = 4000`, o LRU cai para `117` faltas e termina antes (`640000` contra `704000` instruções).
 
 ## 4. Como reproduzir
 
