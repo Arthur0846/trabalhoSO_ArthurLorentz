@@ -52,7 +52,7 @@ build nem da entrega; a versão final é `src/` + `usuario/`.
 ## 1. Descrição do projeto
 
 Foi implementado um mini SO para o processador Mancha, dividido nas tres
-partes do enunciado:
+partes do trabalho:
 
 - **Parte I -- processos e multiprogramação:** tipo `struct Processo`, tabela
   `processos[N_PROCESSOS]`, variável `processo_atual` (com suporte a nenhum
@@ -97,13 +97,25 @@ bit `D` fica em 1 (a CPU o liga sozinha a cada interrupção) e é restaurado
 pelo `rete` a partir do quadro do processo, então o SO nunca precisa
 religar interrupções à mão.
 
+### Métricas coletadas
+
+O relatório registra os processos criados; tempo total e ocioso; interrupções
+por tipo; preempções totais; e, para cada processo, tempo de retorno,
+preempções, entradas em cada estado, tempo total em execução/pronto/bloqueado
+e resposta média. Todos os tempos são medidos em instruções, com resolução
+de um tick do relógio. Esses campos são registrados no relatório do SO; as
+saídas completas por execução e PID estão preservadas nos arquivos `.txt` de
+`parte1/resultados/`, `parte2/resultados/` e `parte3/resultados/`. As tabelas
+deste relatório comparam configurações selecionadas e os logs guardam os
+registros completos.
+
 ### Decisões de projeto
 
-- **Apenas as 5 chamadas de sistema** do enunciado (`SO_LE`, `SO_ESCREVE`, `SO_CRIA_PROC`, `SO_MATA_PROC`, `SO_ESPERA_PROC`). A política de escalonamento, o quantum e o intervalo do relógio são fixados em tempo de compilação em `build/config.h`. O `Makefile` gera o `config.h` e recompila `src/kernel.c` e `usuario/usuario.c`, de modo que **uma execução = uma configuração**.
+- **Cinco chamadas de sistema implementadas** (`SO_LE`, `SO_ESCREVE`, `SO_CRIA_PROC`, `SO_MATA_PROC`, `SO_ESPERA_PROC`). A política de escalonamento, o quantum e o intervalo do relógio são fixados em tempo de compilação em `build/config.h`. O `Makefile` gera o `config.h` e recompila `src/kernel.c` e `usuario/usuario.c`, de modo que **uma execução = uma configuração**.
 - **Intervalo do relógio como fonte única:** o kernel programa o relógio com
   `programa_relogio(INTERVALO)` dentro de `inicializa()`, usando o mesmo
   `INTERVALO` que o relatório declara. Não há valor duplicado no `.asm`.
-- **Unidade de tempo:** o enunciado pede tempo em instruções "medidas pelo
+- **Unidade de tempo:** as métricas são expressas em instruções medidas pelo
   relógio". O SO conta ticks de interrupção e converte para instruções
   multiplicando pelo intervalo configurado; a resolução publicada é o próprio
   intervalo (1000, 2000 ou 4000 instruções), não 1 instrução. O auxiliar
@@ -124,7 +136,7 @@ religar interrupções à mão.
   são um vetor global (`pilhas[]`), uma por entrada da tabela, então
   processos diferentes nunca compartilham memória de pilha.
 - **Quadro do processo = 16 palavras zeradas, menos `sp` e `ip`:** o `sr`
-  do usuário fica `0` (`S=0`, `I=0`, `D=0`), como o enunciado pede, e o
+  do usuário fica `0` (`S=0`, `I=0`, `D=0`), garantindo o modo usuário, e o
   `sp`/`ip` apontam para a pilha e o ponto de entrada do processo. O
   endereço de retorno deixado na pilha é `0`: um programa de usuário que
   retornasse saltaria para o vetor de interrupções (que não é código
@@ -132,26 +144,20 @@ religar interrupções à mão.
   laço infinito, como nos exemplos da BIOS, então esse endereço nunca é
   usado.
 - **Contagem de preempções:** `pre` conta cada quantum expirado, conforme a
-  definição operacional do enunciado (o processo volta ao fim da fila),
+  regra operacional adotada (o processo volta ao fim da fila),
   mesmo quando ele é o único processo pronto e acaba selecionado de novo.
   `E` conta quantas vezes o processo entrou em execução; as duas métricas
   não são intercambiáveis.
-- **Biblioteca C do mcc não adaptada (facultativo no enunciado):** o enunciado
-  diz que se *pode* adaptar `compilador_c/rt/runtime.asm` para usar as
-  chamadas de sistema. A escolha aqui é não adaptar, por três motivos: (1) o
-  `runtime.asm` é o próprio *programa* do usuário -- ele instala o quadro 0
-  e chama `main` direto, o que conflita com o boot do SO (quem cria o init é
-  o kernel); (2) as primitivas de E/S dele (`mancha_out`, `mancha_in`,
-  `mancha_halt`) usam `out`/`in`/`halt` diretos, e a CPU recusa `in`/`out`
-  com `I=0` (exceção 2, "instrução privilegiada") -- o quadro do processo de
-  usuário tem `I=0` por exigência do enunciado; (3) para usar a biblioteca
-  seria preciso uma variante do runtime com entrada `_start` própria e com
-  essas três primitivas roteadas para o `trap 7` do SO. Como a adaptação é
-  facultativa e os programas entregues já chamam o SO diretamente (pela
-  ponte `so_chama`), a entrega fica com o escopo menor e com comportamento
-  verificável: todas as saídas de console do trabalho passam pelas chamadas
-  de sistema, e é por isso que o relatório só existe para quem tem processo
-  rodando.
+- **Biblioteca C do mcc não adaptada:** a integração não foi feita por três
+  motivos. (1) O `runtime.asm` instala o quadro 0 e chama `main`, o que conflita
+  com o boot do SO, que cria o init. (2) As primitivas `mancha_out`,
+  `mancha_in` e `mancha_halt` usam `out`/`in`/`halt` diretamente; a CPU recusa
+  `in`/`out` com `I=0`, que é o modo usado pelos processos. (3) Seria necessária
+  uma variante do runtime com entrada `_start` própria e essas primitivas
+  roteadas para o `trap 7`. Os programas entregues já chamam o SO pela ponte
+  `so_chama`, de modo que todas as saídas de console passam pelas chamadas de
+  sistema.
+
 
 ## 2. Configurações avaliadas
 
@@ -183,147 +189,119 @@ tempo é contado em ticks, diferenças de ±1 tick (1000/2000/4000 instruções)
 podem aparecer com outra versão de `mcc`/montador; as conclusões comparativas
 não dependem dessas flutuações.
 
-### 3.1 Quantum (circular, carga mista, intervalo 4000)
+### 3.1 Efeito do quantum (circular, carga mista C2, intervalo 4000)
 
-| quantum | preempções | SO t (instr) | irq relógio | E de p2 | instr simulador |
-| ------- | ------------ | ------------ | ------------ | ------- | --------------- |
-| 1       | 101          | 404000       | 101          | 96      | 484793          |
-| 2       | 29           | 260000       | 65           | 34      | 337640          |
-| 4       | 11           | 224000       | 56           | 17      | 303361          |
-| 8       | 5            | 212000       | 53           | 10      | 288684          |
-| 16      | 0            | 204000       | 51           | 7       | 282386          |
+| Q | SO t (instr) | ocioso | preempções | IRQ relógio | syscalls | console/exceções | entradas de p2 | passos do simulador |
+|--:|-------------:|-------:|-----------:|------------:|---------:|-----------------:|---------------:|-------------------:|
+| 1 | 396000 | 0 | 99 | 99 | 36 | 0/0 | 97 | 499513 |
+| 2 | 260000 | 0 | 29 | 65 | 36 | 0/0 | 34 | 361393 |
+| 4 | 228000 | 0 | 11 | 57 | 36 | 0/0 | 18 | 329252 |
+| 8 | 208000 | 0 | 5 | 52 | 36 | 0/0 | 10 | 311801 |
+| 16 | 204000 | 0 | 0 | 51 | 36 | 0/0 | 7 | 305529 |
 
-Quantum menor => mais expirações do quantum e mais entradas em execução:
-`E` de p2 cresce de 7 para 96. Esta comparação mede eventos e tempo total;
-não mede diretamente a latência de resposta.
+Os vetores foram v7 (syscall) e v10 (relógio); não houve console ou exceções.
+Quantum menor aumenta expirações e entradas em execução. Entradas em execução
+não são a mesma métrica que preempções.
 
-### 3.2 Intervalo do relógio (circular, quantum 4, carga mista)
+### 3.2 Efeito do intervalo do relógio (circular, Q=4, carga C2)
 
-| intervalo | SO t (instr) | irq relógio | resolução visível | instr simulador |
-| --------- | ------------ | ------------ | -------------------- | --------------- |
-| 1000      | 399000       | 399          | p4 e=2000, p=1000    | 597863          |
-| 2000      | 288000       | 144          | p4 e=2000, p=2000    | 378394          |
-| 4000      | 224000       | 56           | p4 e=4000            | 303361          |
+| Intervalo | SO t | ocioso | preempções | IRQ relógio | syscalls | PID 4: execução/pronto | passos do simulador |
+|----------:|------:|-------:|-----------:|------------:|---------:|-----------------------:|-------------------:|
+| 1000 | 414000 | 0 | 97 | 414 | 36 | 2000/2000 | 637344 |
+| 2000 | 290000 | 0 | 29 | 145 | 36 | 4000/0 | 402251 |
+| 4000 | 228000 | 0 | 11 | 57 | 36 | 0/4000 | 329252 |
 
-O mesmo trabalho leva `SO t` diferente conforme o intervalo. A leitura mais simples é o **custo do tratador de relógio** (a seção 5 explica por que os dados não separam isso de tick fundido).
-Modelando `T(ticks) = W + c*ticks` (W = trabalho, c = custo por interrupção)
-e usando os ticks = `SO t / intervalo` (que batem com a coluna *irq relógio*),
-as linhas I1000 e I4000 dão
+A contagem por vetor foi v7=36 e v10 igual às IRQ indicadas; console e
+exceções foram zero. A resolução dos tempos por processo é o intervalo. O
+tratamento do relógio também consome instruções, então reduzir o intervalo
+aumenta o número de interrupções e pode aumentar o tempo total.
 
-    W + 399c = 399000
-    W +  56c = 224000   =>  343c = 175000  =>  c ~ 510 instruções/tick
+### 3.3 Comparação entre políticas
 
-Com W ~ 195000, o ponto I2000 (`W + 144c ~ 269000`) fica cerca de 7% abaixo
-  do medido (288000). Ou seja, **cada interrupção de relógio custa cerca de 500
-  instruções** (na carga 0, isolando boot/relatório, sai ~300 -- ver seção 5),
-  e com intervalo 1000 isso é ~metade da CPU. Intervalo menor dá resolução
-  mais fina das métricas (`p4 e=2000`), ao custo de gastar mais tempo em
-  tratador. A seção 5 separa essa parcela da parcela constante (boot +
-  impressão do relatório).
+**Carga C4: quatro processos CPU-bound iguais, Q=4 e I=4000.** Cada filho
+executou 100000 instruções e sofreu seis preempções nas duas políticas. P0
+(circular) terminou em 412000 (103 IRQ); P1 (prioridade), em 424000 (106 IRQ).
+Ambas registraram cinco processos, 24 preempções globais, 21 syscalls, zero
+ociosidade, console e exceções.
 
-### 3.3 Circular x Prioridade
+**Carga C4 com Q=1:** P0 registrou 784000 instruções, 196 preempções, 196 IRQ,
+21 syscalls e 865472 passos; P1, 868000, 217, 217, 21 e 949051,
+respectivamente.
 
-**Carga concorrente homogênea** (4 processos CPU-bound iguais, quantum 4):
-ambos dao fatias quase iguais (`pre=6` cada; nas duas políticas `e=100000`
-nos quatro processos);
-`SO t` = 412000 no circular e 424000 na prioridade (diferença de ~3%). Como os
-processos são idênticos, `t_exec/t_quantum ~= 1` para todos e a prioridade
-converge para o mesmo valor; nesse caso se comporta como o circular, conforme
-esperado pela fórmula.
+**Carga C5 heterogênea, Q=4 e I=4000.** Resumo global: P0 terminou em
+384000 instruções, com 22 preempções, 96 IRQ e 21 syscalls; P1 terminou em
+388000, com 22 preempções, 97 IRQ e 21 syscalls. Cada execução teve cinco
+processos, nenhuma ociosidade, interrupção de console ou exceção. Os vetores
+foram v7=21 e v10 igual às IRQ.
 
-**Carga concorrente heterogênea** (4 processos CPU-bound de cargas
-diferentes: 500/1500/3000/6000 iterações, quantum 4):
+Métricas por processo (vida, execução, pronto, bloqueado, preempções,
+resposta média e entradas em Exec/Pronto/Bloq; tempos em instruções):
 
-|                      | circular | prioridade |
-| -------------------- | -------- | ---------- |
-| p5 (maior carga) pre | 12       | 12         |
-| p5 e (instr)         | 196000   | 196000     |
-| pre total            | 22       | 22         |
-| resposta do init (r) | 24000    | 0          |
+- P0, PID 2: vida=72000, exec=16000, pronto=56000, bloq=0, pre=1, resposta=—, estados=2/2/0.
+- P0, PID 3: vida=176000, exec=56000, pronto=120000, bloq=0, pre=3, resposta=—, estados=4/4/0.
+- P0, PID 4: vida=276000, exec=104000, pronto=172000, bloq=0, pre=6, resposta=—, estados=7/7/0.
+- P0, PID 5: vida=376000, exec=196000, pronto=180000, bloq=0, pre=12, resposta=—, estados=13/13/0.
+- P0, init: vida=384000, exec=12000, pronto=96000, bloq=276000, pre=0, resposta=24000, estados=5/5/4.
+- P1, PID 2: vida=72000, exec=16000, pronto=56000, bloq=0, pre=1, resposta=—, estados=2/2/0.
+- P1, PID 3: vida=176000, exec=52000, pronto=124000, bloq=0, pre=3, resposta=—, estados=4/4/0.
+- P1, PID 4: vida=276000, exec=100000, pronto=176000, bloq=0, pre=6, resposta=—, estados=7/7/0.
+- P1, PID 5: vida=380000, exec=196000, pronto=184000, bloq=0, pre=12, resposta=—, estados=13/13/0.
+- P1, init: vida=388000, exec=24000, pronto=0, bloq=364000, pre=0, resposta=0, estados=5/5/4.
 
-A preempção do processo mais longo é igual nas duas políticas (12) e seu
-tempo de execução não muda nesta execução; a prioridade reduz a resposta do
-init (24000 para 0). A diferença é pequena: as cargas 4 e 5 são CPU-bound puras,
-então todos partem de prioridade 0,5 e a fórmula (uma média) converge
-lentamente. O cenário onde a prioridade deve vencer é a **mistura de
-CPU-bound com processos que se bloqueiam** -- é o que a CARGA 6 mede.
+**Carga C6 mista, Q=4.** Os campos dos PIDs 3 (bloqueante) e 4 (misto) são
+vida/execução/pronto/bloqueado/resposta média, em instruções:
 
-**Mistura concorrente** (CARGA 6: `proc_puro(8000)` + `proc_bloq(8)` +
-`proc_misto(4000)` criados juntos; quantum 4, intervalo 1000 para obter
-resolução quatro vezes mais fina no tempo de resposta. O efeito também
-aparece com intervalo 4000):
+| I | Política | SO t | Processos | Preempções | IRQ relógio | Syscalls | Passos |
+|--:|:--:|-----:|----------:|-----------:|------------:|---------:|------:|
+| 1000 | P0 | 1160000 | 20 | 279 | 1160 | 82 | 1742154 |
+| 1000 | P1 | 1203000 | 20 | 281 | 1203 | 82 | 1792800 |
+| 4000 | P0 | 640000 | 20 | 33 | 160 | 82 | 870836 |
+| 4000 | P1 | 628000 | 20 | 33 | 157 | 82 | 850452 |
 
-| métrica                                           | circular | prioridade      |
-| -------------------------------------------------- | -------- | --------------- |
-| `SO t` total (instr)                             | 1158000  | 1197000         |
-| resposta do bloqueante (p3, `r`)                 | 7000     | **0**     |
-| resposta do misto (p4, `r`)                      | 4000     | 1000            |
-| espera média dos filhos curtos (`p` de p5..p20) | ~7100    | **~1560** |
-| preempções totais                                | 276      | 283             |
+Não houve ociosidade, console ou exceções; os vetores foram v7=82 e v10
+igual às IRQ. Métricas por processo (vida/execução/pronto/bloqueado/resposta
+média, em instruções):
 
-O mecanismo não é o CPU-bound "ceder a vez": um processo em execução só
-perde a CPU no fim do quantum ou ao se bloquear. O que a prioridade muda é
-**quem é escolhido em cada escalonamento**. Quem usa pouco quantum
-(bloqueantes e filhos curtos, que morrem rápido) acumula prioridade alta e é
-escolhido antes do CPU-bound; no circular, todos esperam a vez na fila. Por
-isso a espera dos filhos curtos cai de ~7100 para ~1560 e o bloqueante
-entra e já roda (`r=0`).
+- I=1000, P0: PID 3 = 158000/17000/69000/72000/7000; PID 4 = 1127000/542000/577000/8000/6000.
+- I=1000, P1: PID 3 = 55000/27000/18000/10000/0; PID 4 = 1004000/558000/430000/16000/0.
+- I=4000, P0: PID 3 = 464000/0/228000/236000/24000; PID 4 = 632000/316000/212000/104000/8000.
+- I=4000, P1: PID 3 = 108000/40000/20000/48000/0; PID 4 = 576000/256000/312000/8000/12000.
 
-Quanto ao resto da tabela: a resposta do misto difere em 3 ticks
-(1000 vs 4000) nesta execução; a resolução e o escalonamento alteram essa
-métrica, então o resultado principal é a melhora dos processos curtos e do
-bloqueante. O `SO t` total difere ~3% (1197000 vs 1158000 com intervalo
-1000), mas o **sinal inverte** com intervalo 4000 (624000 sob prioridade vs
-636000 no circular, -2%): a diferença de tempo total entre as políticas é
-pequena e sem sinal consistente, então **não a atribuo ao custo de calcular
-a prioridade**. O resultado que sustenta o comparativo é a espera dos filhos
-curtos e o `r` do bloqueante. Com `INTERVALO=4000` o efeito também aparece,
-com resolução mais grossa: `r` do bloqueante 24000 -> 0 e espera média dos
-filhos ~20000 -> ~4500 (ver `out-P0-Q4-I4000-C6.mob.txt` e
-`out-P1-Q4-I4000-C6.mob.txt` em `parte3/resultados/`).
-
-**Resultados desfavoráveis à prioridade.** O ganho da prioridade se concentra nos processos curtos e bloqueantes; o custo
-recai sobre o CPU-bound e não é uniforme entre configurações:
-
-- Carga 6, intervalo 4000: o tempo de retorno do CPU-bound (`p2`) sobe de
-  492000 (circular) para 620000 (prioridade), cerca de +26%, e a resposta do
-  misto (`p4`, `r`) piora de 8000 para 12000. Em compensação o bloqueante
-  (`p3`) cai de `v=464000` para `v=108000` e o misto termina antes
-  (`v` 632000 -> 580000). Com intervalo 1000 o efeito sobre o CPU-bound é
-  pequeno (`v` 1150000 -> 1189000, +3%) e a resposta do misto melhora
-  (4000 -> 1000): o sinal depende da resolução do relógio.
-- Carga 4 (4 CPU-bound iguais), quantum 1: `SO t` sobe de 772000 (193 ticks)
-  para 860000 (215 ticks), cerca de +11%. Com quantum 1 o escalonador roda a
-  cada tick (`pre` = `irq r` nas duas políticas), então qualquer custo por
-  escalonamento aparece por inteiro. Não isolei a causa; a aritmética da
-  prioridade usa `mul`/`div` nativos do Mancha, então não é divisão em
-  software.
-
-A vantagem da prioridade é, portanto, específica de cargas que misturam
-processos curtos/bloqueantes com CPU-bound.
+A espera média em pronto dos filhos PIDs 5–20 foi 7187,5 (P0) e 1437,5
+(P1) com I=1000; com I=4000, foi 20500 e 4500. A prioridade favoreceu
+processos curtos/bloqueantes nesses casos; o efeito sobre o CPU-bound e o
+tempo total depende da configuração.
 
 ### 3.4 Cargas
 
-| carga | descrição                       | SO t (instr) | ocioso | preempções |
-| ----- | --------------------------------- | ------------ | ------ | ------------ |
-| 0     | 1 CPU-bound (`proc_puro 3000`)  | 104000       | 0      | 6            |
-| 1     | 1 bloqueante (`proc_bloq 5`)    | 44000        | 0      | 0            |
-| 2     | 1 misto (`proc_misto 3000`)     | 224000       | 0      | 11           |
-| 3     | 1 leitor de console (`proc_le`) | 72000        | 64000  | 0            |
-| 4     | 4 CPU-bound iguais                | 412000       | 0      | 24 (total)   |
-| 5     | 4 CPU-bound de cargas dif.        | 384000       | 0      | 22 (total)   |
-| 6     | puro + bloqueante + misto         | 636000       | 0      | 32 (total)   |
+Configuração padrão: P0, Q=4, I=4000; C3 é interativa.
 
-As evidências cobrem 28 combinações selecionadas (incluindo a execução
-interativa da carga 3), não o produto cartesiano completo dos parâmetros.
-Com uma única carga (0-3) o ocioso só fica alto na carga 3, onde o único
-processo de usuário (o `proc_le`) está bloqueado esperando a console -- o SO
-roda o processo ocioso, não faz espera ocupada. As cargas 4-6 criam vários
-processos concorrentes para exercitar a preempção e a diferença entre
-políticas (números em 3.3). A carga 3 é interativa, então o tempo ocioso
-depende do atraso antes da entrada; nesta execução foi 64000. Os valores da
-carga 6 nesta tabela são com intervalo 4000; com intervalo 1000 (3.3) são
-`SO t`=1158000 e 276 preempções sob circular.
+| Carga | Descrição | SO t | Ocioso | Processos | Preempções |
+|---:|---|---:|---:|---:|---:|
+| 0 | 1 CPU-bound | 104000 | 0 | 2 | 6 |
+| 1 | 1 bloqueante | 44000 | 0 | 7 | 0 |
+| 2 | 1 misto | 228000 | 0 | 8 | 11 |
+| 3* | 1 leitor de console | 204000 | 196000 | 2 | 0 |
+| 4 | 4 CPU-bound iguais | 412000 | 0 | 5 | 24 |
+| 5 | 4 CPU-bound heterogêneos | 384000 | 0 | 5 | 22 |
+| 6 | puro + bloqueante + misto | 640000 | 0 | 20 | 33 |
+
+| Carga | IRQ relógio | Syscalls | Console | Exceções | Passos do simulador |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 26 | 12 | 0 | 0 | 147934 |
+| 1 | 11 | 32 | 0 | 0 | 136778 |
+| 2 | 57 | 36 | 0 | 0 | 329252 |
+| 3* | 51 | 15 | 1 | 0 | 250018 |
+| 4 | 103 | 21 | 0 | 0 | 489843 |
+| 5 | 96 | 21 | 0 | 0 | 462666 |
+| 6 | 160 | 82 | 0 | 0 | 870836 |
+
+* C3 depende do atraso até a entrada e não é determinística. Nesta execução,
+vetores v7=15, v8=1 e v10=51. Nas demais linhas, v7 e v10 coincidem com
+syscalls e IRQ; não houve interrupção de console nem exceções. Os outros
+parâmetros e as saídas integrais por processo estão em
+`parte3/resultados/out-*.txt`; os testes cobrem configurações selecionadas,
+não o produto cartesiano completo.
 
 ### 3.5 Parte I e Parte II (testes dedicados)
 
@@ -350,18 +328,18 @@ Processos (tempos em instrucoes):
 PID 2 | vida=4000 | exec=4000 | pronto=0 | bloq=0 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
 PID 3 | vida=4000 | exec=0 | pronto=4000 | bloq=0 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
 PID 4 | vida=4000 | exec=0 | pronto=4000 | bloq=0 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
-...
+PID 5 | vida=96000 | exec=16000 | pronto=80000 | bloq=0 | preempcoes=1 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/2/0
+PID 6 | vida=96000 | exec=16000 | pronto=80000 | bloq=0 | preempcoes=1 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/2/0
+PID 7 | vida=100000 | exec=16000 | pronto=84000 | bloq=0 | preempcoes=1 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/2/0
+PID 8 | vida=96000 | exec=16000 | pronto=80000 | bloq=0 | preempcoes=1 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/2/0
+PID 9 | vida=96000 | exec=16000 | pronto=80000 | bloq=0 | preempcoes=1 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/2/0
+PID 10 | vida=48000 | exec=16000 | pronto=32000 | bloq=0 | preempcoes=1 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/2/0
+PID 11 | vida=44000 | exec=16000 | pronto=28000 | bloq=0 | preempcoes=1 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/2/0
 PID 1 | vida=300000 | exec=184000 | pronto=112000 | bloq=4000 | preempcoes=10 | resp_media=0 | vezes(Exec/Pronto/Bloq)=14/14/3
-
-Resumo do SO:
-- Tempo total: 300000 instrucoes | Ocioso: 0 instrucoes
-- Processos criados: 11 | Preempcoes: 17
-- Interrupcoes: relogio=75, syscalls=105, console=0, excecoes=0
-- Por vetor: v7(syscall)=105 v10(relogio)=75
 ```
 
 *Nota: `SO t` é o tempo até o relatório; o total do simulador inclui boot e
-impressão (410.658 instruções nesta execução). Os valores exatos podem variar
+impressão (437.707 instruções nesta execução). Os valores exatos podem variar
 em ±1 tick conforme a versão do `mcc`/montador usada no build.*
 
 **Parte II** (gerar com `make run-p2` e executar o binário conforme
@@ -459,21 +437,20 @@ ele chama `SO_MATA_PROC`.
   0x20 existe, mas não alimenta os acumuladores de 16 bits do relatório.
 - **`SO t` mede o tempo até o relatório, não o total do simulador.** O total
   inclui o boot anterior à programação do relógio e a impressão do relatório.
-  Em `t2p1`, por exemplo, `SO t=304.000` e o simulador para após 410.658
-  instruções. Em `t2.mob`, `SO t=224.000` e o total é 303.361. Os tempos por
+  Em `t2p1`, por exemplo, `SO t=300.000` e o simulador para após 437.707
+  instruções. Em `t2.mob`, `SO t=228.000` e o total é 329.252. Os tempos por
   processo são múltiplos do intervalo do relógio.
 - **E e pre medem eventos diferentes.** `E` conta entradas em execução;
   `pre` conta toda expiração do quantum, inclusive quando o mesmo processo
   volta imediatamente a executar por ser o único pronto. Bloqueios e mortes
   não contam como preempção.
-- **`SO_ESCREVE` não bloqueia.** O enunciado (parte II) pede bloqueio quando o
-  dispositivo não está pronto. O simulador devolve sempre 1 no bit 0 da porta
-  0x02 (`simulador_completo/src/dispositivos.c`, leitura de
+- **`SO_ESCREVE` não bloqueia nesta console.** O simulador devolve sempre 1
+  no bit 0 da porta 0x02 (`simulador_completo/src/dispositivos.c`, leitura de
   `PORTA_CONSOLE_ESTADO`: "bit0: sempre pronta para enviar"), então a escrita
-  é imediata e um bloqueio em escrita nunca seria acionado; só `SO_LE` bloqueia
-  de fato. Se o enunciado exigir a letra, o ajuste é ler o bit 0 da porta 0x02
-  na ponte e bloquear com um novo motivo de bloqueio, guardando o caractere
-  pendente em `Processo` para `so_trata_pendencias` escrever.
+  é imediata e um bloqueio em escrita nunca é acionado; só `SO_LE` bloqueia
+  de fato. Para oferecer saída bloqueante em um dispositivo que possa ficar
+  indisponível, seria necessário consultar seu estado, guardar o caractere
+  pendente e desbloquear o processo quando a escrita pudesse prosseguir.
 - **`N_REGISTROS`=256.** O relatório guarda métricas por processo, uma entrada
   por processo encerrado. A tabela foi ampliada de 64 para 256 para que a
   contagem de processos criados ao longo de uma execução (é o que limita, e
@@ -495,8 +472,7 @@ ele chama `SO_MATA_PROC`.
   seguro: se ele rodasse com S=0 e falhasse, `so_excecao` usaria
   `processo_atual = -1` como índice (`processos[-1]`); em S=1 a falha cai no
   ramo "PANICO". O laço `for(;;){}` não executa nada que possa falhar.
-- **Pilhas de 64 palavras por processo, sem verificação de estouro.** O
-  enunciado do T2 não exige proteção de memória; os programas entregues usam
+- **Pilhas de 64 palavras por processo, sem verificação de estouro.** Os programas entregues usam
   poucas palavras de pilha.
 
 ## 6. Como reproduzir
@@ -558,7 +534,7 @@ A pids: 2 3 4
 B tabela: cheio(-1) n=7
 C erros: inexist=-1, auto=-1
 fim
-SO t=304000 ... (resolução = intervalo de 4000)
+SO t=300000 ... (resolução = intervalo de 4000)
 ```
 
 ---
@@ -590,7 +566,7 @@ TERM=xterm-256color COLUMNS=120 LINES=50 build/simulador_largo parte3/t2.mob
 ```
 ini
 ......fim
-SO t=224000 ... p2 pre=11 ... p1 b=216000
+SO t=228000 ... p2 pre=11 ... p1 b=224000
 ```
 
 ---
@@ -722,7 +698,7 @@ make clean && make
 
 Execuções interativas (Parte II e carga 3) variam no tempo ocioso conforme o atraso na digitação da entrada (`Eab`).
 
-## 7. Matriz de rastreabilidade (enunciado -> implementação -> evidência)
+## 7. Matriz de rastreabilidade: requisito, implementação e evidência
 
 | Requisito                           | Onde                                                    | Evidência                                                                                                      |
 | ----------------------------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
@@ -738,7 +714,7 @@ Execuções interativas (Parte II e carga 3) variam no tempo ocioso conforme o a
 | prioridade                          | `so_escalona`                                         | `parte3/resultados/out-*.txt`                                                                                 |
 | métricas do sistema                | `so_relatorio`                                        | resultados das três partes                                                                                     |
 | métricas por processo              | `struct Registro`                                     | resultados das três partes                                                                                     |
-| tempo em instruções (resolução = intervalo) | `tempo`, `ticks`, `INTERVALO`; auxiliar `tempo_instrucoes`/`_f_le_contador_relogio` existe mas não é usado | `parte1/resultados/t2p1.txt` (SO t=304000, intervalo 4000)                                                      |
+| tempo em instruções (resolução = intervalo) | `tempo`, `ticks`, `INTERVALO`; auxiliar `tempo_instrucoes`/`_f_le_contador_relogio` existe mas não é usado | `parte1/resultados/t2p1.txt` (SO t=300000, intervalo 4000; simulador: 437707 passos)                                                      |
 | relatório quando o init morrer     | ramo de `pid_init` em `so_mata_proc`/`so_excecao` | `parte3/resultados/t2initex.txt` testa a morte do init por exceção; `t2ex.txt` testa exceções em filhos |
 | processos vivos no relatório        | `arquiva_vivos` em `so_relatorio`                      | `parte3/resultados/t2vivos.txt`                                                                                |
 | contagem por vetor de interrupção | `int_tipo[16]`                                        | resultados das três partes                                                                                     |
