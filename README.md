@@ -139,24 +139,65 @@ Não use o `make clean` da raiz do projeto Mancha, pois ele também apaga os
 
 ## T3 — Paginação e processos de usuário
 
-SO sobre o Mancha com paginação em hardware (MMU com `s4 = pt`), isolamento de
-espaços virtuais a partir de `0`, proteção de memória (interrupções 1 e 5),
-carregamento sob demanda de código e substituição de páginas (FIFO e LRU por
-envelhecimento) com limitação configurável de quadros. O código está em `t3/` e
-a análise das métricas está em [`t3/RELATORIO.md`](t3/RELATORIO.md).
+Sistema operacional para o Mancha com processos de usuário, espaços virtuais independentes iniciados em `0`, proteção de memória, carregamento sob demanda de páginas de código e substituição de páginas FIFO ou LRU por envelhecimento. O código, os programas de teste e os resultados ficam em `t3/`.
 
-Os relatórios para leitura estão em `t2/RELATORIO_T2.pdf` e `t3/RELATORIO_T3.pdf`; os arquivos Markdown são suas fontes editáveis. A Parte I do T3, com carga completa, tem uma variante e relatório próprios em `t3/parte1/`. As saídas funcionais e a matriz de resultados experimentais ficam em `t3/resultados/`.
+O relatório de implementação, experimentos e métricas está em [`t3/RELATORIO.md`](t3/RELATORIO.md), com versão PDF em [`t3/RELATORIO_T3.pdf`](t3/RELATORIO_T3.pdf). A variante de carga completa da Parte I tem Makefile, relatório e saída esperada próprios em `t3/parte1/`. Os registros de execução usados para validar o cenário funcional e comparar configurações ficam em `t3/resultados/`.
 
-### Como compilar e executar
+### Estrutura
 
-A partir de `t3/` (com `bios_mancha/`, `compilador_c/` e `simulador_completo/` na raiz):
+- `t3/src/kernel.c` e `t3/src/ponte.asm` — kernel, paginação, proteção, interrupções, chamadas de sistema e escalonamento;
+- `t3/usuario/` — processo inicial e programas de usuário usados nos testes de isolamento, proteção e localidade de páginas;
+- `t3/Makefile` — compilação da versão principal, com paginação sob demanda;
+- `t3/parte1/` — compilação separada com carga completa das páginas de código;
+- `t3/run_headless.c` — executor sem interface gráfica usado para coletar métricas;
+- `t3/resultados/` — saída funcional e matriz de experimentos FIFO/LRU;
+- `t3/build/` — arquivos gerados durante a compilação; não faz parte da entrega.
+
+### Dependências
+
+Os Makefiles esperam `bios_mancha/`, `compilador_c/` e `simulador_completo/` na raiz do repositório, além de `gcc` e `make`. A execução interativa usa `ncurses`. Essas pastas do projeto Mancha são dependências externas ao trabalho versionado; os fontes originais não são alterados.
+
+### Como compilar e executar a versão principal
+
+A partir da raiz deste repositório:
 
 ```sh
 cd t3
-make SUBST=1 QUADROS=14
+make SUBST=0 QUADROS=14
 make run
 ```
 
-- `SUBST=0` seleciona **FIFO** (padrão); `SUBST=1` seleciona **LRU** por envelhecimento.
-- `QUADROS=N` limita a `N` os quadros disponíveis para processos de usuário (`QUADROS=0` usa o máximo de 64 quadros).
-- Para execução sem interface `ncurses` (coleta de métricas), compile e execute `run_headless.c` apontando para `build/kernel.mob` e `-D build/disco.img`.
+- `SUBST=0` seleciona FIFO; `SUBST=1` seleciona LRU por envelhecimento. O padrão é FIFO (`0`).
+- `QUADROS=N` define o limite de quadros físicos disponíveis aos processos de usuário; `QUADROS=0` usa o máximo configurado de 64.
+- `make run` inicia o simulador interativo com o kernel e a imagem de disco gerados em `build/`.
+
+Cada mudança nos parâmetros deve ser recompilada antes da execução, pois eles são incorporados ao kernel durante o build. Para remover os arquivos gerados, use `make clean` dentro de `t3/`.
+
+### Como reproduzir a variante da Parte I
+
+A variante em `t3/parte1/` usa carga completa (`CARGA_TOTAL=1`) e tem build separado. A partir da raiz:
+
+```sh
+cd t3/parte1
+make
+make run
+```
+
+A saída esperada está em `SAIDA_ESPERADA.txt`. Os artefatos podem ser removidos com `make clean` dentro de `t3/parte1/`.
+
+### Coleta de métricas sem interface
+
+Para executar o cenário padrão sem `ncurses` e obter as métricas do sistema, compile primeiro o kernel e a imagem de disco. Ainda dentro de `t3/`, compile o executor headless e rode-o:
+
+```sh
+make SUBST=0 QUADROS=14
+
+gcc -std=gnu11 -Wall -Wextra -g -I../simulador_completo/src -o build/run_headless \
+    run_headless.c ../simulador_completo/src/cpu.c ../simulador_completo/src/dispositivos.c \
+    ../simulador_completo/src/instrucao.c ../simulador_completo/src/objeto.c \
+    ../simulador_completo/src/memoria.c
+
+./build/run_headless build/kernel.mob -D build/disco.img -n 5000000
+```
+
+Para comparar as políticas, repita a compilação e a execução com `SUBST=1` para LRU e com os limites de quadros desejados. Os resultados registrados e a análise da comparação estão em `t3/resultados/MATRIZ_FIFO_LRU.txt` e no relatório.
