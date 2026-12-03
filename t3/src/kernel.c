@@ -42,6 +42,10 @@
 #define SUBST SUBST_FIFO
 #endif
 
+#ifndef CARGA_TOTAL
+#define CARGA_TOTAL 0
+#endif
+
 #ifndef QUADROS
 #define QUADROS 0
 #endif
@@ -648,6 +652,16 @@ int cria_processo_do_programa(int prog, int arg, int prioridade)
     }
 
     lba_base = (programas[prog].face * 40 + programas[prog].trilha) * 18 + programas[prog].setor;
+
+#if CARGA_TOTAL
+    for (i = 0; i < programas[prog].paginas; i++) {
+        qd = aloca_quadro_info(1, slot, i, lba_base + i);
+        if (qd < 0) { rollback_criacao(slot); return -1; }
+        processos[slot].quadros_codigo[i] = qd;
+        disco_le_lba(lba_base + i, qd);
+        monta_entrada_pt(processos[slot].pt, i, PT_RO, qd);
+    }
+#endif
 
     for (i = 0; i < programas[prog].paginas; i++) {
         qd = aloca_quadro_info(1, slot, 128 + i, lba_base + i);

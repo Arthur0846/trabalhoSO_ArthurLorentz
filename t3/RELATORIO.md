@@ -2,11 +2,20 @@
 
 Relatório de implementação e métricas do T3. Todo o código do trabalho está em `t3/`; nenhum fonte original do Mancha (`bios_mancha/`, `compilador_c/`, `simulador_completo/`) foi alterado.
 
+Uma implementação separada da carga completa da Parte I está disponível em `t3/parte1/`. Ela usa o mesmo kernel com `CARGA_TOTAL=1`, enquanto esta versão principal mantém o carregamento sob demanda das páginas de código da Parte II.
+
 ```text
 t3/
   Makefile             compilação do kernel, programas de usuário, disco.img e ferramentas em build/tools/
   RELATORIO.md         este arquivo
   run_headless.c       executor sem interface ncurses para coleta de métricas
+  parte1/
+    Makefile           build separado da carga completa da Parte I
+    RELATORIO.md       resultados específicos da carga completa
+    SAIDA_ESPERADA.txt saída esperada da carga completa
+  resultados/
+    TESTES_FUNCIONAIS.txt saída do cenário padrão, incluindo o resumo do SO
+    MATRIZ_FIFO_LRU.txt   resultados resumidos das 14 configurações experimentais
   src/
     kernel.c           gerenciador de quadros, tabelas de páginas, carga sob demanda, FIFO/LRU e escalonador
     ponte.asm          inicialização, trampolins de syscall/relógio/exceções e janela de acesso físico
@@ -22,13 +31,18 @@ t3/
 
 ## 1. Decisões de projeto
 
-### Parte I — Paginação e isolamento (embutida na Parte II)
-- No código entregue, a Parte I não possui um modo separado de pré-carga total: ela está embutida na Parte II, mantendo exatamente o mesmo isolamento, tabelas de páginas e proteção, diferenciando-se apenas pelo carregamento das páginas de código sob demanda.
+### Parte I — Paginação e isolamento (modo separado)
+- A carga completa está disponível em `t3/parte1/`, compilada com `CARGA_TOTAL=1`.
+- A versão principal de `t3/` usa carregamento sob demanda da Parte II.
 - **Espaço virtual próprio a partir de `0`:** todos os programas de usuário são compilados com `mcc` e montados isoladamente sem `.org`, iniciando em `ip = 0` via `ponte_usuario.asm` (`jmp _f_main`) com `SR = 0x4000` (`S=0`, `P=1`, `I=0`, `D=0`) e `s4` apontando para `processos[slot].pt`.
 - **Mapeamento e proteção:** as entradas `0..n_cod-1` mapeiam páginas de código como somente leitura (`PT_RO`, tipo `1`); as entradas `128..128+n_cod-1` mapeiam as páginas de dados/literais do programa como `PT_RO`, e `128+n_cod..128+n_cod+DADOS_PAGINAS-1` (`DADOS_PAGINAS = 2`, 1 KB) mapeiam pilha/dados graváveis como `PT_RW` (tipo `2`). O hardware do Mancha promove automaticamente entradas tipo `2` para tipo `3` (*modificada*) na primeira escrita (`traduz()` em `cpu.c`), mantendo comportamento idêntico ao mapeamento inicial em tipo `3` com semântica limpa. As demais entradas permanecem `0` (`PT_AUSENTE`).
 - **Cópia do programa na metade de dados:** como a MMU do Mancha não informa o endereço causador da falta em acessos a dados (que usam entradas `128+página`), tudo o que pode ser lido como dado — incluindo literais e constantes em `.data` — precisa estar mapeado desde a criação. Por isso, cada processo carrega na criação uma cópia somente leitura (`PT_RO`) dessas `n_cod` páginas na metade de dados, enquanto a metade de código (`0..n_cod-1`) fica sob demanda. Isso explica os 12 quadros fixos de dados quando `init` (`3+2`) e `u4` (`5+2`) coexistem e por que o ganho inicial do *demand paging* se restringe às páginas de código.
 - **Acesso a quadros acima de 64 KB:** como os quadros de usuário ficam a partir do quadro `128` (endereço físico `0x10000`), o kernel utiliza `kernel_pt` com mapeamento identidade nos primeiros 64 KB e uma janela temporária no endereço virtual `0xFE00` (`janela_liga`/`janela_desliga` em `src/ponte.asm`), alternando `s4` e `SR.P` atomicamente via `rete` para zerar quadros físicos.
 - **Vetor de interrupção 5:** `_kernel_inicio` instala `_exc_pagina` no endereço físico `40` (campo `ip` da entrada 5 do vetor) antes de entrar no primeiro processo de usuário.
+
+#### Validação da carga completa
+
+A variante `t3/parte1/` foi compilada com `CARGA_TOTAL=1` e executada com o mesmo conjunto de programas. Duas instâncias simultâneas de `u1` imprimiram `A1 A1`, evidenciando contadores privados (cada processo iniciou em zero); `p1=2` e `p2=3` são os PIDs retornados por `SO_CRIA_PROC`. A tentativa de escrita em página somente leitura terminou com `v1`, e o acesso a página ausente terminou com `v5`. A execução chegou a `FIM`, registrando `faltas_atendidas=0` e `substituicoes=0` para as páginas legítimas de código, pois todas foram carregadas na criação. O relatório detalhado e a saída esperada dessa variante ficam em `t3/parte1/`.
 
 ### Parte II — Carregamento por demanda (somente código)
 - **Limitação do hardware Mancha:** o processador não preserva o endereço virtual causador de uma falta de dados (em acessos a dados, `ip` já avançou para a instrução seguinte). Por isso, apenas páginas de código são carregadas sob demanda.
@@ -44,6 +58,8 @@ t3/
 ## 2. Experimentos: FIFO vs. LRU e limite mínimo de quadros
 
 Configuração dos testes: `POLITICA=0` (round-robin), `QUANTUM=4`, `INTERVALO=4000` instruções/tick, executados via `./build/run_headless build/kernel.mob -D build/disco.img -n 5000000`.
+
+A saída funcional completa do cenário padrão está em `t3/resultados/TESTES_FUNCIONAIS.txt`. Os registros resumidos de cada configuração desta tabela e do trade-off com `INTERVALO = 16000` estão em `t3/resultados/MATRIZ_FIFO_LRU.txt`; a saída esperada da carga completa da Parte I permanece em `t3/parte1/SAIDA_ESPERADA.txt`.
 
 A carga principal para comparação é o processo `p6` (`u4.c`, 5 páginas de código), que executa 24 iterações chamando `quente1` e `quente2` a cada passo e `fria1`–`fria4` a cada 4 iterações. Enquanto `u4` roda junto de `init`, os dados fixos somam `5` quadros (`init`) + `7` quadros (`u4`) = **12 quadros de dados fixos**.
 

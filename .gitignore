@@ -1,2 +1,7 @@
 t2/build/
 t3/build/
+t3/parte1/build/
+t3/parte1/run_headless
+t2/parte1/*.mob
+t2/parte2/*.mob
+t2/parte3/*.mob

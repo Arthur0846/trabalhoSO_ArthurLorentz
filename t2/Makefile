@@ -35,7 +35,6 @@ POLITICA  ?= 0
 QUANTUM   ?= 4
 CARGA     ?= 2
 INTERVALO ?= 4000
-
 # so_escalona calcula t_exec * 256 / QUANTUM em int de 16 bits: QUANTUM > 127 estoura.
 ifneq ($(shell [ "$(QUANTUM)" -gt 127 ] 2>/dev/null && echo x),)
 $(error QUANTUM=$(QUANTUM) > 127 estoura o int de 16 bits no calculo da prioridade)
@@ -92,9 +91,6 @@ $(BUILD)/teste_vivos.asm: $(USR)/teste_vivos.c $(BUILD)/config.h $(MCC)
 	$(MCC) -I$(BUILD) $< -o $@
 
 # Binarios entregues.
-parte3/t2vivos.mob: $(BIOS) $(SRC)/ponte.asm $(BUILD)/kernel.asm $(BUILD)/teste_vivos.asm $(MONTADOR) | parte3
-	$(MONTADOR) $(BIOS) $(SRC)/ponte.asm $(BUILD)/kernel.asm $(BUILD)/teste_vivos.asm -o $@
-
 parte3/t2.mob: $(BIOS) $(SRC)/ponte.asm $(BUILD)/kernel.asm $(BUILD)/usuario.asm $(MONTADOR) | parte3
 	$(MONTADOR) $(BIOS) $(SRC)/ponte.asm $(BUILD)/kernel.asm $(BUILD)/usuario.asm -o $@
 
@@ -103,6 +99,9 @@ parte3/t2ex.mob: $(BIOS) $(SRC)/ponte.asm $(BUILD)/kernel.asm $(BUILD)/usuario_e
 
 parte3/t2initex.mob: $(BIOS) $(SRC)/ponte.asm $(BUILD)/kernel.asm $(BUILD)/usuario_init_excecao.asm $(USR)/init_excecao.asm $(MONTADOR) | parte3
 	$(MONTADOR) $(BIOS) $(SRC)/ponte.asm $(BUILD)/kernel.asm $(BUILD)/usuario_init_excecao.asm $(USR)/init_excecao.asm -o $@
+
+parte3/t2vivos.mob: $(BIOS) $(SRC)/ponte.asm $(BUILD)/kernel.asm $(BUILD)/teste_vivos.asm $(MONTADOR) | parte3
+	$(MONTADOR) $(BIOS) $(SRC)/ponte.asm $(BUILD)/kernel.asm $(BUILD)/teste_vivos.asm -o $@
 
 parte1/t2p1.mob: $(BIOS) $(SRC)/ponte.asm $(BUILD)/kernel.asm $(BUILD)/teste_parte1.asm $(MONTADOR) | parte1
 	$(MONTADOR) $(BIOS) $(SRC)/ponte.asm $(BUILD)/kernel.asm $(BUILD)/teste_parte1.asm -o $@
@@ -179,9 +178,9 @@ clean:
 	rm -rf $(BUILD)
 
 distclean: clean
-	rm -f parte1/t2p1.mob parte2/t2p2.mob parte3/t2.mob parte3/t2ex.mob parte3/t2initex.mob parte3/t2vivos.mob parte3/t2vivos.mob
+	rm -f parte1/t2p1.mob parte2/t2p2.mob parte3/t2.mob parte3/t2ex.mob parte3/t2initex.mob parte3/t2vivos.mob
 
-.PHONY: all clean distclean tools _run FORCE simulador-largo run-p1 run-p2 run-excecoes run-init-excecao run-vivos \
+.PHONY: all clean distclean tools _run FORCE simulador-largo run-p1 run-p2 run-excecoes run-init-excecao \
         run-rr-q1 run-rr-q2 run-rr-q4 run-rr-q8 run-rr-q16 \
         run-prio-q1 run-prio-q4 run-prio-q16 \
         run-i1000 run-i2000 run-i4000 \
@@ -190,3 +189,5 @@ distclean: clean
         run-conc-rr-q4 run-conc-prio-q4 run-conc-rr-q1 run-conc-prio-q1 run-conc-rr-q16 \
         run-hetr-rr-q4 run-hetr-prio-q4 run-hetr-rr-q1 run-hetr-prio-q1 \
         run-mix-rr-i1000 run-mix-prio-i1000 run-mix-rr-i4000 run-mix-prio-i4000
+
+.PHONY: run-vivos

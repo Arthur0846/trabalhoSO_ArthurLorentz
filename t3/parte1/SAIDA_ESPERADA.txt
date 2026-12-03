@@ -1,0 +1,8 @@
+T3I
+A1 A1 p1=2 p2=3
+W
+EXCECAO v1 pid=4 ip=106
+F
+EXCECAO v5 pid=5 ip=122
+U8
+FIM

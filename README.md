@@ -68,7 +68,7 @@ cd t2
 make
 ```
 
-O comando gera os seis binários entregues:
+O comando gera localmente seis binários de execução. Os arquivos `.mob` são artefatos gerados e não são versionados:
 
 - `parte1/t2p1.mob` — processos e multiprogramação;
 - `parte2/t2p2.mob` — bloqueio de E/S e `SO_ESPERA_PROC`;
@@ -77,8 +77,7 @@ O comando gera os seis binários entregues:
 - `parte3/t2initex.mob` — exceção no processo init;
 - `parte3/t2vivos.mob` — processos vivos no relatório final.
 
-Os arquivos intermediários e os binários de experimento ficam em `t2/build/`,
-que não faz parte da entrega.
+Os arquivos intermediários e os binários de experimento ficam em `t2/build/`, que não faz parte da entrega. Os seis arquivos `.mob` listados acima também são gerados localmente e ignorados pelo Git.
 
 ### Como executar
 
@@ -145,6 +144,8 @@ espaços virtuais a partir de `0`, proteção de memória (interrupções 1 e 5)
 carregamento sob demanda de código e substituição de páginas (FIFO e LRU por
 envelhecimento) com limitação configurável de quadros. O código está em `t3/` e
 a análise das métricas está em [`t3/RELATORIO.md`](t3/RELATORIO.md).
+
+Os relatórios para leitura estão em `t2/RELATORIO_T2.pdf` e `t3/RELATORIO_T3.pdf`; os arquivos Markdown são suas fontes editáveis. A Parte I do T3, com carga completa, tem uma variante e relatório próprios em `t3/parte1/`. As saídas funcionais e a matriz de resultados experimentais ficam em `t3/resultados/`.
 
 ### Como compilar e executar
 

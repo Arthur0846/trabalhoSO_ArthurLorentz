@@ -21,6 +21,7 @@ QUANTUM   ?= 4
 INTERVALO ?= 4000
 SUBST     ?= 0
 QUADROS   ?= 0
+CARGA_TOTAL ?= 0
 
 PROG0_PAGINAS = 3
 PROG1_PAGINAS = 1
@@ -59,7 +60,7 @@ $(BUILD)/config.h: FORCE | $(BUILD)
 	@printf '#ifndef CONFIG_H\n#define CONFIG_H\n' > $@.tmp
 	@printf '#define POLITICA %s\n#define QUANTUM %s\n#define INTERVALO %s\n' \
 		'$(POLITICA)' '$(QUANTUM)' '$(INTERVALO)' >> $@.tmp
-	@printf '#define SUBST %s\n#define QUADROS %s\n' '$(SUBST)' '$(QUADROS)' >> $@.tmp
+	@printf '#define SUBST %s\n#define QUADROS %s\n#define CARGA_TOTAL %s\n' '$(SUBST)' '$(QUADROS)' '$(CARGA_TOTAL)' >> $@.tmp
 	@printf '#define PROG0_FACE 0\n#define PROG0_TRILHA 0\n#define PROG0_SETOR %s\n#define PROG0_PAGINAS %s\n' '$(PROG0_SETOR)' '$(PROG0_PAGINAS)' >> $@.tmp
 	@printf '#define PROG1_FACE 0\n#define PROG1_TRILHA 0\n#define PROG1_SETOR %s\n#define PROG1_PAGINAS %s\n' '$(PROG1_SETOR)' '$(PROG1_PAGINAS)' >> $@.tmp
 	@printf '#define PROG2_FACE 0\n#define PROG2_TRILHA 0\n#define PROG2_SETOR %s\n#define PROG2_PAGINAS %s\n' '$(PROG2_SETOR)' '$(PROG2_PAGINAS)' >> $@.tmp

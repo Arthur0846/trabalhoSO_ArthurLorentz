@@ -1,0 +1,29 @@
+T3I
+p1=2 p2=3
+A1 A1 W
+EXCECAO v1 pid=4 ip=106
+F
+EXCECAO v5 pid=5 ip=122
+U8
+FIM
+
+=== RELATORIO DO SO ===
+Intervalo do relogio: 4000 instrucoes/tick
+
+Processos (tempos em instrucoes):
+PID 2 | vida=12000 | exec=4000 | pronto=8000 | bloq=0 | faltas=1 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
+PID 3 | vida=16000 | exec=8000 | pronto=8000 | bloq=0 | faltas=1 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
+PID 4 | vida=8000 | exec=4000 | pronto=4000 | bloq=0 | faltas=1 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
+PID 5 | vida=12000 | exec=4000 | pronto=8000 | bloq=0 | faltas=1 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
+PID 6 | vida=176000 | exec=172000 | pronto=4000 | bloq=0 | faltas=5 | preempcoes=10 | resp_media=- | vezes(Exec/Pronto/Bloq)=11/11/0
+PID 1 | vida=240000 | exec=48000 | pronto=8000 | bloq=184000 | faltas=3 | preempcoes=0 | resp_media=0 | vezes(Exec/Pronto/Bloq)=5/5/4
+
+Resumo do SO:
+- Tempo total: 240000 instrucoes | Ocioso: 0 instrucoes
+- Processos criados: 6 | Preempcoes: 10
+- Interrupcoes: relogio=60, syscalls=43, console=0, excecoes=2
+- Por vetor: v1(viol_seg)=1 v5(falta_pag)=13 v7(syscall)=43 v10(relogio)=60
+- Paginacao: algoritmo=FIFO | limite_quadros=64 | faltas_atendidas=12 | substituicoes=0 | writebacks=0
+
+[parada=1 passos=594582 ip=1284 r0=1 r1=1 sp=61406 sr=45056]
+[evento=interrupcao externa/trap]
