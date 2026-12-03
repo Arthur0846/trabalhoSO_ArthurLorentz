@@ -1,12 +1,18 @@
 ini
 >0fim
 
-tempo = ticks x intervalo de relogio, em instrucoes
-intervalo do relogio = 4000 instrucoes por tick
-p2 v=68000 e=4000 p=0 b=64000 pre=0 r=0 E=2 P=2 B=1
-p1 v=72000 e=4000 p=0 b=68000 pre=0 r=0 E=2 P=2 B=1
-SO t=72000 ocioso=64000 irq r=18 s=15 c=1 x=0 pre=0 proc=2
-irq por vetor: v7=15 v8=1 v10=18
+=== RELATORIO DO SO ===
+Intervalo do relogio: 4000 instrucoes/tick
+
+Processos (tempos em instrucoes):
+PID 2 | vida=200000 | exec=4000 | pronto=0 | bloq=196000 | preempcoes=0 | resp_media=0 | vezes(Exec/Pronto/Bloq)=2/2/1
+PID 1 | vida=204000 | exec=4000 | pronto=0 | bloq=200000 | preempcoes=0 | resp_media=0 | vezes(Exec/Pronto/Bloq)=2/2/1
+
+Resumo do SO:
+- Tempo total: 204000 instrucoes | Ocioso: 196000 instrucoes
+- Processos criados: 2 | Preempcoes: 0
+- Interrupcoes: relogio=51, syscalls=15, console=1, excecoes=0
+- Por vetor: v7(syscall)=15 v8(console)=1 v10(relogio)=51
 
 
-CPU parada (halt) apos 240033 instrucoes.
+CPU parada (halt) apos 250018 instrucoes.

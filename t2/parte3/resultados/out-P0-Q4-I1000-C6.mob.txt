@@ -1,30 +1,36 @@
 ini
 ................fim
 
-tempo = ticks x intervalo de relogio, em instrucoes
-intervalo do relogio = 1000 instrucoes por tick
-p5 v=10000 e=1000 p=9000 b=0 pre=0 r=- E=1 P=1 B=0
-p6 v=9000 e=2000 p=7000 b=0 pre=0 r=- E=1 P=1 B=0
-p7 v=10000 e=1000 p=9000 b=0 pre=0 r=- E=1 P=1 B=0
-p8 v=10000 e=1000 p=9000 b=0 pre=0 r=- E=1 P=1 B=0
-p9 v=10000 e=1000 p=9000 b=0 pre=0 r=- E=1 P=1 B=0
-p10 v=10000 e=1000 p=9000 b=0 pre=0 r=- E=1 P=1 B=0
-p11 v=10000 e=1000 p=9000 b=0 pre=0 r=- E=1 P=1 B=0
-p12 v=10000 e=1000 p=9000 b=0 pre=0 r=- E=1 P=1 B=0
-p13 v=10000 e=1000 p=9000 b=0 pre=0 r=- E=1 P=1 B=0
-p3 v=158000 e=17000 p=69000 b=72000 pre=0 r=7000 E=9 P=9 B=8
-p14 v=6000 e=1000 p=5000 b=0 pre=0 r=- E=1 P=1 B=0
-p15 v=6000 e=1000 p=5000 b=0 pre=0 r=- E=1 P=1 B=0
-p16 v=6000 e=1000 p=5000 b=0 pre=0 r=- E=1 P=1 B=0
-p17 v=6000 e=1000 p=5000 b=0 pre=0 r=- E=1 P=1 B=0
-p18 v=6000 e=1000 p=5000 b=0 pre=0 r=- E=1 P=1 B=0
-p19 v=6000 e=1000 p=5000 b=0 pre=0 r=- E=1 P=1 B=0
-p20 v=6000 e=1000 p=5000 b=0 pre=0 r=- E=1 P=1 B=0
-p4 v=1135000 e=538000 p=574000 b=23000 pre=131 r=4000 E=136 P=136 B=4
-p2 v=1149000 e=571000 p=578000 b=0 pre=142 r=- E=143 P=143 B=0
-p1 v=1158000 e=15000 p=13000 b=1130000 pre=3 r=0 E=5 P=5 B=1
-SO t=1158000 ocioso=0 irq r=1158 s=82 c=0 x=0 pre=276 proc=20
-irq por vetor: v7=82 v10=1158
+=== RELATORIO DO SO ===
+Intervalo do relogio: 1000 instrucoes/tick
+
+Processos (tempos em instrucoes):
+PID 5 | vida=10000 | exec=1000 | pronto=9000 | bloq=0 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
+PID 6 | vida=9000 | exec=2000 | pronto=7000 | bloq=0 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
+PID 7 | vida=10000 | exec=1000 | pronto=9000 | bloq=0 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
+PID 8 | vida=10000 | exec=1000 | pronto=9000 | bloq=0 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
+PID 9 | vida=10000 | exec=1000 | pronto=9000 | bloq=0 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
+PID 10 | vida=10000 | exec=1000 | pronto=9000 | bloq=0 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
+PID 11 | vida=10000 | exec=1000 | pronto=9000 | bloq=0 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
+PID 12 | vida=10000 | exec=1000 | pronto=9000 | bloq=0 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
+PID 13 | vida=10000 | exec=1000 | pronto=9000 | bloq=0 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
+PID 3 | vida=158000 | exec=17000 | pronto=69000 | bloq=72000 | preempcoes=0 | resp_media=7000 | vezes(Exec/Pronto/Bloq)=9/9/8
+PID 14 | vida=7000 | exec=1000 | pronto=6000 | bloq=0 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
+PID 15 | vida=6000 | exec=1000 | pronto=5000 | bloq=0 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
+PID 16 | vida=6000 | exec=1000 | pronto=5000 | bloq=0 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
+PID 17 | vida=6000 | exec=1000 | pronto=5000 | bloq=0 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
+PID 18 | vida=6000 | exec=1000 | pronto=5000 | bloq=0 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
+PID 19 | vida=6000 | exec=1000 | pronto=5000 | bloq=0 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
+PID 20 | vida=6000 | exec=1000 | pronto=5000 | bloq=0 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
+PID 4 | vida=1127000 | exec=542000 | pronto=577000 | bloq=8000 | preempcoes=134 | resp_media=6000 | vezes(Exec/Pronto/Bloq)=136/136/1
+PID 2 | vida=1152000 | exec=569000 | pronto=583000 | bloq=0 | preempcoes=142 | resp_media=- | vezes(Exec/Pronto/Bloq)=143/143/0
+PID 1 | vida=1160000 | exec=15000 | pronto=13000 | bloq=1132000 | preempcoes=3 | resp_media=0 | vezes(Exec/Pronto/Bloq)=5/5/1
+
+Resumo do SO:
+- Tempo total: 1160000 instrucoes | Ocioso: 0 instrucoes
+- Processos criados: 20 | Preempcoes: 279
+- Interrupcoes: relogio=1160, syscalls=82, console=0, excecoes=0
+- Por vetor: v7(syscall)=82 v10(relogio)=1160
 
 
-CPU parada (halt) apos 1685024 instrucoes.
+CPU parada (halt) apos 1742154 instrucoes.

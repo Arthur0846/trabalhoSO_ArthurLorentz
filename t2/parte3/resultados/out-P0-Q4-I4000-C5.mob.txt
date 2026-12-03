@@ -1,15 +1,21 @@
 ini
 fim
 
-tempo = ticks x intervalo de relogio, em instrucoes
-intervalo do relogio = 4000 instrucoes por tick
-p2 v=76000 e=20000 p=56000 b=0 pre=1 r=- E=2 P=2 B=0
-p3 v=172000 e=52000 p=120000 b=0 pre=3 r=- E=4 P=4 B=0
-p4 v=276000 e=104000 p=172000 b=0 pre=6 r=- E=7 P=7 B=0
-p5 v=372000 e=196000 p=176000 b=0 pre=12 r=- E=13 P=13 B=0
-p1 v=384000 e=12000 p=96000 b=276000 pre=0 r=24000 E=5 P=5 B=4
-SO t=384000 ocioso=0 irq r=96 s=21 c=0 x=0 pre=22 proc=5
-irq por vetor: v7=21 v10=96
+=== RELATORIO DO SO ===
+Intervalo do relogio: 4000 instrucoes/tick
+
+Processos (tempos em instrucoes):
+PID 2 | vida=72000 | exec=16000 | pronto=56000 | bloq=0 | preempcoes=1 | resp_media=- | vezes(Exec/Pronto/Bloq)=2/2/0
+PID 3 | vida=176000 | exec=56000 | pronto=120000 | bloq=0 | preempcoes=3 | resp_media=- | vezes(Exec/Pronto/Bloq)=4/4/0
+PID 4 | vida=276000 | exec=104000 | pronto=172000 | bloq=0 | preempcoes=6 | resp_media=- | vezes(Exec/Pronto/Bloq)=7/7/0
+PID 5 | vida=376000 | exec=196000 | pronto=180000 | bloq=0 | preempcoes=12 | resp_media=- | vezes(Exec/Pronto/Bloq)=13/13/0
+PID 1 | vida=384000 | exec=12000 | pronto=96000 | bloq=276000 | preempcoes=0 | resp_media=24000 | vezes(Exec/Pronto/Bloq)=5/5/4
+
+Resumo do SO:
+- Tempo total: 384000 instrucoes | Ocioso: 0 instrucoes
+- Processos criados: 5 | Preempcoes: 22
+- Interrupcoes: relogio=96, syscalls=21, console=0, excecoes=0
+- Por vetor: v7(syscall)=21 v10(relogio)=96
 
 
-CPU parada (halt) apos 445674 instrucoes.
+CPU parada (halt) apos 462666 instrucoes.

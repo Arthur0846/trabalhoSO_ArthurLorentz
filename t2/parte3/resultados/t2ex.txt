@@ -1,19 +1,25 @@
 excecoes
 
-EXCECAO v2 pid=2 ip=28278
+EXCECAO v2 pid=2 ip=26406
 
-EXCECAO v3 pid=3 ip=28292
+EXCECAO v3 pid=3 ip=26420
 ok
 fim
 
-tempo = ticks x intervalo de relogio, em instrucoes
-intervalo do relogio = 4000 instrucoes por tick
-p2 v=4000 e=0 p=4000 b=0 pre=0 r=- E=1 P=1 B=0
-p3 v=8000 e=4000 p=4000 b=0 pre=0 r=- E=1 P=1 B=0
-p4 v=80000 e=72000 p=8000 b=0 pre=4 r=- E=5 P=5 B=0
-p1 v=88000 e=12000 p=20000 b=56000 pre=0 r=8000 E=3 P=3 B=2
-SO t=88000 ocioso=0 irq r=22 s=24 c=0 x=2 pre=4 proc=4
-irq por vetor: v2=1 v3=1 v7=24 v10=22
+=== RELATORIO DO SO ===
+Intervalo do relogio: 4000 instrucoes/tick
+
+Processos (tempos em instrucoes):
+PID 2 | vida=8000 | exec=4000 | pronto=4000 | bloq=0 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
+PID 3 | vida=8000 | exec=4000 | pronto=4000 | bloq=0 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
+PID 4 | vida=80000 | exec=72000 | pronto=8000 | bloq=0 | preempcoes=4 | resp_media=- | vezes(Exec/Pronto/Bloq)=5/5/0
+PID 1 | vida=88000 | exec=8000 | pronto=20000 | bloq=60000 | preempcoes=0 | resp_media=8000 | vezes(Exec/Pronto/Bloq)=3/3/2
+
+Resumo do SO:
+- Tempo total: 88000 instrucoes | Ocioso: 0 instrucoes
+- Processos criados: 4 | Preempcoes: 4
+- Interrupcoes: relogio=22, syscalls=24, console=0, excecoes=2
+- Por vetor: v2(inst_priv)=1 v3(div_zero)=1 v7(syscall)=24 v10(relogio)=22
 
 
-CPU parada (halt) apos 141118 instrucoes.
+CPU parada (halt) apos 156127 instrucoes.

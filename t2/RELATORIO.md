@@ -343,15 +343,21 @@ A pids: 2 3 4
 B tabela: cheio(-1) n=7
 C erros: inexist=-1, auto=-1
 fim
-tempo = ticks x intervalo de relogio, em instrucoes
-intervalo do relogio = 4000 instrucoes por tick
-p2 v=4000 e=4000 p=0 b=0 pre=0 r=- E=1 P=1 B=0
-p3 v=4000 e=4000 p=0 b=0 pre=0 r=- E=1 P=1 B=0
-p4 v=4000 e=4000 p=0 b=0 pre=0 r=- E=1 P=1 B=0
+=== RELATORIO DO SO ===
+Intervalo do relogio: 4000 instrucoes/tick
+
+Processos (tempos em instrucoes):
+PID 2 | vida=4000 | exec=4000 | pronto=0 | bloq=0 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
+PID 3 | vida=4000 | exec=0 | pronto=4000 | bloq=0 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
+PID 4 | vida=4000 | exec=0 | pronto=4000 | bloq=0 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
 ...
-p1 v=304000 e=180000 p=112000 b=12000 pre=10 r=0 E=14 P=14 B=3
-SO t=304000 ocioso=0 irq r=76 s=105 c=0 x=0 pre=17 proc=11
-irq por vetor: v7=105 v10=76
+PID 1 | vida=300000 | exec=184000 | pronto=112000 | bloq=4000 | preempcoes=10 | resp_media=0 | vezes(Exec/Pronto/Bloq)=14/14/3
+
+Resumo do SO:
+- Tempo total: 300000 instrucoes | Ocioso: 0 instrucoes
+- Processos criados: 11 | Preempcoes: 17
+- Interrupcoes: relogio=75, syscalls=105, console=0, excecoes=0
+- Por vetor: v7(syscall)=105 v10(relogio)=75
 ```
 
 *Nota: `SO t` é o tempo até o relatório; o total do simulador inclui boot e
@@ -371,11 +377,12 @@ a quebra de linha em vez de `b`.
 espera vivo=0
 le:le: [a]
  [b]
-SO t=212000 ocioso=176000 irq r=53 s=53 c=1 x=0 pre=0 proc=4
-irq por vetor: v7=53 v8=1 v10=53
+- Tempo total: 208000 instrucoes | Ocioso: 172000 instrucoes
+- Interrupcoes: relogio=52, syscalls=53, console=1, excecoes=0
+- Por vetor: v7(syscall)=53 v8(console)=1 v10(relogio)=52
 ```
 
-`ocioso=176000` (≈83% do tempo) mostra que o SO não faz espera ocupada: com
+`Ocioso: 172000 instrucoes` (~83% do tempo) mostra que o SO não faz espera ocupada: com
 os dois leitores bloqueados e o init esperando, o único processo pronto é o
 ocioso, e o SO o roda. `v8=1` confirma que a entrada chegou por interrupção
 da console e desbloqueou os leitores.
@@ -395,11 +402,11 @@ Processos que executam instrução privilegiada/divisão por zero são mortos
 individualmente (não derrubam o sistema):
 
 ```
-EXCECAO v2 pid=2 ip=28278
-EXCECAO v3 pid=3 ip=28292
+EXCECAO v2 pid=2 ip=26406
+EXCECAO v3 pid=3 ip=26420
 ok
-SO ... x=2 ... v2=1 v3=1
-irq por vetor: v2=1 v3=1 v7=24 v10=22
+- Interrupcoes: ..., excecoes=2
+- Por vetor: v2(inst_priv)=1 v3(div_zero)=1 v7(syscall)=24 v10(relogio)=22
 ```
 
 Um processo normal (`proc_ok`) imprime `ok` depois das exceções; o init
@@ -413,11 +420,12 @@ exceção v2 deve matar o init e imprimir o relatório antes de parar o SO:
 
 ```
 I
-EXCECAO v2 pid=1 ip=27784
+EXCECAO v2 pid=1 ip=25912
 ...
-p1 v=0 e=0 p=0 b=0 pre=0 r=- E=1 P=1 B=0
-SO t=0 ocioso=0 irq r=0 s=1 c=0 x=1 pre=0 proc=1
-irq por vetor: v2=1 v7=1
+PID 1 | vida=0 | exec=0 | pronto=0 | bloq=0 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
+- Tempo total: 0 instrucoes | Ocioso: 0 instrucoes
+- Interrupcoes: relogio=0, syscalls=1, console=0, excecoes=1
+- Por vetor: v2(inst_priv)=1 v7(syscall)=1
 ```
 
 O marcador `X`, escrito pela instrução seguinte à chamada assembly que falha,

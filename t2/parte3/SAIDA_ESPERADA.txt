@@ -4,18 +4,24 @@ Comando: build/tools/simulador parte3/t2.mob  (D0, C)
 ini
 ......fim
 
-tempo = ticks x intervalo de relogio, em instrucoes
-intervalo do relogio = 4000 instrucoes por tick
-p3 v=4000 e=0 p=4000 b=0 pre=0 r=- E=1 P=1 B=0
-p4 v=4000 e=4000 p=0 b=0 pre=0 r=- E=1 P=1 B=0
-p5 v=4000 e=0 p=4000 b=0 pre=0 r=- E=1 P=1 B=0
-p6 v=4000 e=4000 p=0 b=0 pre=0 r=- E=1 P=1 B=0
-p7 v=4000 e=4000 p=0 b=0 pre=0 r=- E=1 P=1 B=0
-p8 v=4000 e=0 p=4000 b=0 pre=0 r=- E=1 P=1 B=0
-p2 v=220000 e=204000 p=4000 b=12000 pre=11 r=0 E=17 P=17 B=5
-p1 v=224000 e=8000 p=0 b=216000 pre=0 r=0 E=2 P=2 B=1
-SO t=224000 ocioso=0 irq r=56 s=36 c=0 x=0 pre=11 proc=8
-irq por vetor: v7=36 v10=56
+=== RELATORIO DO SO ===
+Intervalo do relogio: 4000 instrucoes/tick
+
+Processos (tempos em instrucoes):
+PID 3 | vida=4000 | exec=4000 | pronto=0 | bloq=0 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
+PID 4 | vida=4000 | exec=0 | pronto=4000 | bloq=0 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
+PID 5 | vida=4000 | exec=4000 | pronto=0 | bloq=0 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
+PID 6 | vida=4000 | exec=4000 | pronto=0 | bloq=0 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
+PID 7 | vida=4000 | exec=0 | pronto=4000 | bloq=0 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
+PID 8 | vida=4000 | exec=4000 | pronto=0 | bloq=0 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
+PID 2 | vida=224000 | exec=208000 | pronto=0 | bloq=16000 | preempcoes=11 | resp_media=0 | vezes(Exec/Pronto/Bloq)=18/18/6
+PID 1 | vida=228000 | exec=4000 | pronto=0 | bloq=224000 | preempcoes=0 | resp_media=0 | vezes(Exec/Pronto/Bloq)=2/2/1
+
+Resumo do SO:
+- Tempo total: 228000 instrucoes | Ocioso: 0 instrucoes
+- Processos criados: 8 | Preempcoes: 11
+- Interrupcoes: relogio=57, syscalls=36, console=0, excecoes=0
+- Por vetor: v7(syscall)=36 v10(relogio)=57
 
 Saida esperada de parte3/t2ex.mob (make run-excecoes)
 Comando: build/tools/simulador parte3/t2ex.mob  (D0, C)
@@ -25,18 +31,25 @@ Um processo executa instrucao privilegiada (v2) e outro divisao por zero
 imprime 'ok'.
 
  excecoes
- EXCECAO v2 pid=2 ip=28278
- EXCECAO v3 pid=3 ip=28292
+ EXCECAO v2 pid=2 ip=26406
+ EXCECAO v3 pid=3 ip=26420
  ok
  fim
- tempo = ticks x intervalo de relogio, em instrucoes
- intervalo do relogio = 4000 instrucoes por tick
- p2 v=4000 e=0 p=4000 b=0 pre=0 r=- E=1 P=1 B=0
- p3 v=8000 e=4000 p=4000 b=0 pre=0 r=- E=1 P=1 B=0
- p4 v=80000 e=72000 p=8000 b=0 pre=4 r=- E=5 P=5 B=0
- p1 v=88000 e=12000 p=20000 b=56000 pre=0 r=8000 E=3 P=3 B=2
- SO t=88000 ocioso=0 irq r=22 s=24 c=0 x=2 pre=4 proc=4
- irq por vetor: v2=1 v3=1 v7=24 v10=22
+
+ === RELATORIO DO SO ===
+ Intervalo do relogio: 4000 instrucoes/tick
+
+ Processos (tempos em instrucoes):
+ PID 2 | vida=8000 | exec=4000 | pronto=4000 | bloq=0 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
+ PID 3 | vida=8000 | exec=4000 | pronto=4000 | bloq=0 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
+ PID 4 | vida=80000 | exec=72000 | pronto=8000 | bloq=0 | preempcoes=4 | resp_media=- | vezes(Exec/Pronto/Bloq)=5/5/0
+ PID 1 | vida=88000 | exec=8000 | pronto=20000 | bloq=60000 | preempcoes=0 | resp_media=8000 | vezes(Exec/Pronto/Bloq)=3/3/2
+
+ Resumo do SO:
+ - Tempo total: 88000 instrucoes | Ocioso: 0 instrucoes
+ - Processos criados: 4 | Preempcoes: 4
+ - Interrupcoes: relogio=22, syscalls=24, console=0, excecoes=2
+ - Por vetor: v2(inst_priv)=1 v3(div_zero)=1 v7(syscall)=24 v10(relogio)=22
 
 Teste específico da exceção no init:
 Comando: build/tools/simulador parte3/t2initex.mob  (D0, C)
@@ -46,13 +59,19 @@ o próprio init e imprimir o relatório antes de o simulador parar. O marcador
 `X` não deve aparecer, pois a instrução seguinte à que falha não é executada.
 
  I
- EXCECAO v2 pid=1 ip=27784
+ EXCECAO v2 pid=1 ip=25912
 
- tempo = ticks x intervalo de relogio, em instrucoes
- intervalo do relogio = 4000 instrucoes por tick
- p1 v=0 e=0 p=0 b=0 pre=0 r=- E=1 P=1 B=0
- SO t=0 ocioso=0 irq r=0 s=1 c=0 x=1 pre=0 proc=1
- irq por vetor: v2=1 v7=1
+ === RELATORIO DO SO ===
+ Intervalo do relogio: 4000 instrucoes/tick
+
+ Processos (tempos em instrucoes):
+ PID 1 | vida=0 | exec=0 | pronto=0 | bloq=0 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
+
+ Resumo do SO:
+ - Tempo total: 0 instrucoes | Ocioso: 0 instrucoes
+ - Processos criados: 1 | Preempcoes: 0
+ - Interrupcoes: relogio=0, syscalls=1, console=0, excecoes=1
+ - Por vetor: v2(inst_priv)=1 v7(syscall)=1
 
 ----
 Saida esperada de parte3/t2vivos.mob (make run-vivos)
@@ -61,10 +80,16 @@ O init cria dois filhos (um em laco, outro bloqueado em SO_LE) e morre.
 O relatorio deve listar p1 (init, morto) e p2, p3 marcados "(vivo)".
 
  f
- tempo = ticks x intervalo de relogio, em instrucoes
- intervalo do relogio = 4000 instrucoes por tick
- p1 v=260000 e=132000 p=128000 b=0 pre=8 r=- E=9 P=9 B=0
- p2 v=260000 e=128000 p=132000 b=0 pre=8 r=- E=8 P=9 B=0 (vivo)
- p3 v=256000 e=0 p=28000 b=228000 pre=0 r=- E=1 P=1 B=1 (vivo)
- SO t=260000 ocioso=0 irq r=65 s=5 c=0 x=0 pre=16 proc=3
- irq por vetor: v7=5 v10=65
+ === RELATORIO DO SO ===
+ Intervalo do relogio: 4000 instrucoes/tick
+
+ Processos (tempos em instrucoes):
+ PID 1 | vida=256000 | exec=128000 | pronto=128000 | bloq=0 | preempcoes=8 | resp_media=- | vezes(Exec/Pronto/Bloq)=9/9/0
+ PID 2 | vida=256000 | exec=128000 | pronto=128000 | bloq=0 | preempcoes=8 | resp_media=- | vezes(Exec/Pronto/Bloq)=8/9/0 [vivo]
+ PID 3 | vida=256000 | exec=0 | pronto=32000 | bloq=224000 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/1 [vivo]
+
+ Resumo do SO:
+ - Tempo total: 256000 instrucoes | Ocioso: 0 instrucoes
+ - Processos criados: 3 | Preempcoes: 16
+ - Interrupcoes: relogio=64, syscalls=5, console=0, excecoes=0
+ - Por vetor: v7(syscall)=5 v10(relogio)=64
