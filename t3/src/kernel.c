@@ -978,87 +978,99 @@ void so_relatorio(void)
     }
     relatorio_impresso = 1;
     arquiva_vivos();
-    kernel_texto("\n");
-    kernel_texto("tempo = ticks x intervalo de relogio, em instrucoes\n");
-    kernel_texto("intervalo do relogio = ");
+    kernel_texto("\n=== RELATORIO DO SO ===\n");
+    kernel_texto("Intervalo do relogio: ");
     kernel_num(intervalo_relogio);
-    kernel_texto(" instrucoes por tick\n");
+    kernel_texto(" instrucoes/tick\n\n");
+    kernel_texto("Processos (tempos em instrucoes):\n");
     for (i = 0; i < n_registros; i++) {
-        kernel_texto("p");
+        kernel_texto("PID ");
         kernel_num(registros[i].pid);
-        kernel_texto(" v=");
+        kernel_texto(" | vida=");
         kernel_tempo(registros[i].vida);
-        kernel_texto(" e=");
+        kernel_texto(" | exec=");
         kernel_tempo(registros[i].tempo_em[EXECUTANDO]);
-        kernel_texto(" p=");
+        kernel_texto(" | pronto=");
         kernel_tempo(registros[i].tempo_em[PRONTO]);
-        kernel_texto(" b=");
+        kernel_texto(" | bloq=");
         kernel_tempo(registros[i].tempo_em[BLOQUEADO]);
-        kernel_texto(" f=");
+        kernel_texto(" | faltas=");
         kernel_num(registros[i].faltas);
-        kernel_texto(" pre=");
+        kernel_texto(" | preempcoes=");
         kernel_num(registros[i].preemp);
-        kernel_texto(" r=");
+        kernel_texto(" | resp_media=");
         if (registros[i].resp_n > 0) {
             kernel_tempo(registros[i].resp_total / registros[i].resp_n);
         } else {
             kernel_texto("-");
         }
-        kernel_texto(" E=");
+        kernel_texto(" | vezes(Exec/Pronto/Bloq)=");
         kernel_num(registros[i].entradas_em[EXECUTANDO]);
-        kernel_texto(" P=");
+        kernel_texto("/");
         kernel_num(registros[i].entradas_em[PRONTO]);
-        kernel_texto(" B=");
+        kernel_texto("/");
         kernel_num(registros[i].entradas_em[BLOQUEADO]);
         if (registros[i].vivo) {
-            kernel_texto(" vivo");
+            kernel_texto(" [vivo]");
         }
         kernel_texto("\n");
     }
-    kernel_texto("SO t=");
+    kernel_texto("\nResumo do SO:\n");
+    kernel_texto("- Tempo total: ");
     kernel_tempo(tempo());
-    kernel_texto(" ocioso=");
+    kernel_texto(" instrucoes | Ocioso: ");
     kernel_tempo(ocioso_total);
-    kernel_texto(" irq r=");
-    kernel_num(int_relogio);
-    kernel_texto(" s=");
-    kernel_num(int_syscalls);
-    kernel_texto(" c=");
-    kernel_num(int_console);
-    kernel_texto(" x=");
-    kernel_num(int_excecoes);
-    kernel_texto(" pre=");
-    kernel_num(preemp_total);
-    kernel_texto(" proc=");
+    kernel_texto(" instrucoes\n");
+    kernel_texto("- Processos criados: ");
     kernel_num(proximo_pid - 1);
+    kernel_texto(" | Preempcoes: ");
+    kernel_num(preemp_total);
+    kernel_texto("\n");
+    kernel_texto("- Interrupcoes: relogio=");
+    kernel_num(int_relogio);
+    kernel_texto(", syscalls=");
+    kernel_num(int_syscalls);
+    kernel_texto(", console=");
+    kernel_num(int_console);
+    kernel_texto(", excecoes=");
+    kernel_num(int_excecoes);
     kernel_texto("\n");
     if (registros_descartados > 0) {
         kernel_texto("AVISO: ");
         kernel_num(registros_descartados);
         kernel_texto(" registros descartados (tabela cheia)\n");
     }
-    kernel_texto("irq por vetor:");
+    kernel_texto("- Por vetor:");
     for (i = 0; i < 16; i++) {
         if (int_tipo[i] != 0) {
             kernel_texto(" v");
             kernel_num(i);
+            if (i == 1) kernel_texto("(viol_seg)");
+            else if (i == 2) kernel_texto("(inst_priv)");
+            else if (i == 3) kernel_texto("(div_zero)");
+            else if (i == 4) kernel_texto("(inst_ileg)");
+            else if (i == 5) kernel_texto("(falta_pag)");
+            else if (i == 7) kernel_texto("(syscall)");
+            else if (i == 8) kernel_texto("(console)");
+            else if (i == 10) kernel_texto("(relogio)");
             kernel_texto("=");
             kernel_num(int_tipo[i]);
         }
     }
     kernel_texto("\n");
+    kernel_texto("- Paginacao: algoritmo=");
     if (SUBST == SUBST_LRU) {
-        kernel_texto("SUBST=LRU");
+        kernel_texto("LRU");
     } else {
-        kernel_texto("SUBST=FIFO");
+        kernel_texto("FIFO");
     }
-    kernel_texto(" Q=");
+    kernel_texto(" | limite_quadros=");
     kernel_num(quadros_limite);
-    kernel_texto(" faltas=");
+    kernel_texto(" | faltas_atendidas=");
     kernel_num(total_faltas);
-    kernel_texto(" subst=");
+    kernel_texto(" | substituicoes=");
     kernel_num(total_substituicoes);
-    kernel_texto(" wb=");
+    kernel_texto(" | writebacks=");
     kernel_num(total_writebacks);
     kernel_texto("\n");
 }

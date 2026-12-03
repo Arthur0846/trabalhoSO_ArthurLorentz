@@ -12,9 +12,6 @@
 #define BLQ_ES 1
 #define BLQ_PROC 2
 
-/* Apenas as 5 chamadas de sistema exigidas pelo enunciado. A politica de
-   escalonamento, o quantum e o intervalo do relogio sao fixados em tempo de
-   compilacao (config.h), nao por chamada de sistema. */
 #define SYS_LE          0
 #define SYS_ESCREVE     1
 #define SYS_CRIA_PROC   2
@@ -77,63 +74,27 @@ int int_excecoes;
 int intervalo_relogio;
 int int_tipo[16];
 int pid_init;
+int relatorio_impresso;
 
 void dispositivo_escreve(int c);
 int  dispositivo_tem_entrada(void);
 int  dispositivo_le(void);
 int  tempo(void);
 int  le_tiques_bios(void);
-int  le_contador_relogio(void);
 void programa_relogio(int intervalo);
 void so_conta_interrupcao(int vetor);
 void desbloqueia_espera(int vitima);
 void so_excecao(int *quadro, int vetor);
 void so_relatorio(void);
-void arquiva_vivos(void);
 void init(void);
 void ocioso(void);
 
 int pilhas[N_PROCESSOS][64];
 int pilha_ociosa[64];
 
-/* Tempo interno em ticks do relogio (contador_tiques da BIOS), convertido
-   para instrucoes na impressao. O contador do hardware (portas 0x20/0x21)
-   volta a 0 ao atingir o limite, entao ticks*intervalo + contador daria
-   resolucao de 1 instrucao, mas exigiria aritmetica de 32 bits (o mcc so
-   tem int de 16 bits) em todos os acumuladores; por isso a resolucao e'
-   de 1 tick (ver RELATORIO.md, secao 5). */
 int tempo(void)
 {
     return le_tiques_bios();
-}
-
-/* Obtem tempo atual em instrucoes (ticks * intervalo + contador do relogio) */
-void tempo_instrucoes(int *hi, int *lo)
-{
-    int ticks = le_tiques_bios();
-    int contador = le_contador_relogio();
-    int mult = intervalo_relogio;
-    int m = ticks;
-    int carry = 0;
-    int prod_lo = 0;
-    int prod_hi = 0;
-    
-    while (m > 0) {
-        if (m & 1) {
-            int tmp = prod_lo + mult;
-            if (tmp < prod_lo) carry = 1;
-            prod_lo = tmp;
-            prod_hi = prod_hi + carry;
-        }
-        mult = mult + mult;
-        if (mult < 0) mult = mult & 0xFFFF;
-        m = m >> 1;
-    }
-    
-    *lo = prod_lo + contador;
-    if (*lo < prod_lo) carry = 1;
-    else carry = 0;
-    *hi = prod_hi + carry;
 }
 
 void so_conta_interrupcao(int vetor)
@@ -314,6 +275,7 @@ void arquiva(int slot)
     registros[n_registros].resp_total = processos[slot].resp_total;
     registros[n_registros].resp_n = processos[slot].resp_n;
     registros[n_registros].preemp = processos[slot].preemp;
+    registros[n_registros].vivo = 0;
     registros[n_registros].tempo_em[MORTO] = processos[slot].tempo_em[MORTO];
     registros[n_registros].tempo_em[PRONTO] = processos[slot].tempo_em[PRONTO];
     registros[n_registros].tempo_em[EXECUTANDO] = processos[slot].tempo_em[EXECUTANDO];
@@ -364,7 +326,6 @@ int so_mata_proc(int pid)
     desbloqueia_espera(vitima);
 
     if (vitima == pid_init) {
-        /* o enunciado pede o relatorio "quando o init morrer", entao dispara aqui. */
         so_relatorio();
         so_sem_processos = 1;
     }
@@ -409,8 +370,6 @@ int so_le(void)
 
 int so_escreve(int c)
 {
-    /* A console esta sempre pronta para saida (porta 0x02, bit 0); apenas
-       SO_LE pode bloquear. */
     dispositivo_escreve(c & 255);
     return 0;
 }
@@ -494,8 +453,6 @@ void kernel_texto(char *s)
     }
 }
 
-/* Imprime n * multiplicador em decimal sem estourar o int de 16 bits.
-   Digitos na base 100 (cada digito <= 99); produto parcial com um digito do multiplicador <= 99*655 < 32767 e carry pequeno, seguro. */
 void kernel_mult(int n, int multiplicador)
 {
     int a[8];
@@ -561,107 +518,15 @@ void kernel_mult(int n, int multiplicador)
     }
 }
 
-/* Imprime um tempo medido em ticks na unidade do enunciado: instrucoes (ticks * intervalo). */
 void kernel_tempo(int ticks)
 {
     kernel_mult(ticks, intervalo_relogio);
 }
 
-/* Imprime um tempo de 32 bits (hi:lo) em decimal */
-void kernel_tempo32(int hi, int lo)
-{
-    int hi_100[4];
-    int lo_100[4];
-    int hi_n = 0, lo_n = 0;
-    int tmp;
-    
-    tmp = hi;
-    if (tmp == 0) { hi_100[0] = 0; hi_n = 1; }
-    while (tmp > 0) { hi_100[hi_n++] = tmp % 100; tmp /= 100; }
-    
-    tmp = lo;
-    if (tmp == 0) { lo_100[0] = 0; lo_n = 1; }
-    while (tmp > 0) { lo_100[lo_n++] = tmp % 100; tmp /= 100; }
-    
-    int prod[10];
-    int prod2[10];
-    int total[12];
-    int carry;
-    int i;
-    
-    for (i = 0; i < 12; i++) total[i] = 0;
-    
-    carry = 0;
-    i = 0;
-    while (i < hi_n || carry > 0) {
-        int p = (i < hi_n ? hi_100[i] : 0) * 655 + carry;
-        prod[i] = p % 100;
-        carry = p / 100;
-        i++;
-    }
-    int hi_n2 = i;
-    
-    carry = 0;
-    i = 0;
-    while (i < hi_n || carry > 0) {
-        int p = (i < hi_n ? hi_100[i] : 0) * 36 + carry;
-        prod2[i] = p % 100;
-        carry = p / 100;
-        i++;
-    }
-    int hi_n3 = i;
-    
-    for (i = 0; i < hi_n2; i++) {
-        total[i + 1] = prod[i];
-    }
-    carry = 0;
-    for (i = 0; i < hi_n3; i++) {
-        int s = total[i] + prod2[i] + carry;
-        total[i] = s % 100;
-        carry = s / 100;
-    }
-    i = hi_n3;
-    while (carry > 0) {
-        int s = total[i] + carry;
-        total[i] = s % 100;
-        carry = s / 100;
-        i++;
-    }
-    carry = 0;
-    for (i = 0; i < lo_n; i++) {
-        int s = total[i] + lo_100[i] + carry;
-        total[i] = s % 100;
-        carry = s / 100;
-    }
-    i = lo_n;
-    while (carry > 0) {
-        int s = total[i] + carry;
-        total[i] = s % 100;
-        carry = s / 100;
-        i++;
-    }
-    
-    int j = 11;
-    while (j > 0 && total[j] == 0) j--;
-    
-    for (i = j; i >= 0; i--) {
-        if (i == j) {
-            kernel_num(total[i]);
-        } else if (total[i] < 10) {
-            dispositivo_escreve('0');
-            kernel_num(total[i]);
-        } else {
-            kernel_num(total[i]);
-        }
-    }
-}
-
-/* Quando o init morre, filhos ainda vivos tambem entram no relatorio: fecha
-   o tempo do estado atual de cada um e arquiva com a marca "vivo". So' roda
-   no relatorio, fora do caminho quente (relogio/syscalls). */
 void arquiva_vivos(void)
 {
     int i;
+    int k;
     int agora;
 
     agora = tempo();
@@ -671,9 +536,10 @@ void arquiva_vivos(void)
                 processos[i].tempo_em[processos[i].estado] + agora - processos[i].desde;
             processos[i].desde = agora;
             processos[i].vida = agora - processos[i].t_criacao;
+            k = n_registros;
             arquiva(i);
-            if (n_registros > 0 && registros[n_registros - 1].pid == processos[i].pid) {
-                registros[n_registros - 1].vivo = 1;
+            if (n_registros > k) {
+                registros[k].vivo = 1;
             }
         }
     }
@@ -682,78 +548,99 @@ void arquiva_vivos(void)
 void so_relatorio(void)
 {
     int i;
-    int agora_hi, agora_lo;
 
+    if (relatorio_impresso) {
+        return;
+    }
+    relatorio_impresso = 1;
     arquiva_vivos();
-
-    kernel_texto("\n");
-    kernel_texto("tempo = ticks x intervalo de relogio, em instrucoes\n");
-    kernel_texto("intervalo do relogio = ");
+    kernel_texto("\n=== RELATORIO DO SO ===\n");
+    kernel_texto("Intervalo do relogio: ");
     kernel_num(intervalo_relogio);
-    kernel_texto(" instrucoes por tick\n");
+    kernel_texto(" instrucoes/tick\n\n");
+    kernel_texto("Processos (tempos em instrucoes):\n");
     for (i = 0; i < n_registros; i++) {
-        kernel_texto("p");
+        kernel_texto("PID ");
         kernel_num(registros[i].pid);
-        kernel_texto(" v=");
+        kernel_texto(" | vida=");
         kernel_tempo(registros[i].vida);
-        kernel_texto(" e=");
+        kernel_texto(" | exec=");
         kernel_tempo(registros[i].tempo_em[EXECUTANDO]);
-        kernel_texto(" p=");
+        kernel_texto(" | pronto=");
         kernel_tempo(registros[i].tempo_em[PRONTO]);
-        kernel_texto(" b=");
+        kernel_texto(" | bloq=");
         kernel_tempo(registros[i].tempo_em[BLOQUEADO]);
-        kernel_texto(" pre=");
+        kernel_texto(" | preempcoes=");
         kernel_num(registros[i].preemp);
-        kernel_texto(" r=");
+        kernel_texto(" | resp_media=");
         if (registros[i].resp_n > 0) {
             kernel_tempo(registros[i].resp_total / registros[i].resp_n);
         } else {
             kernel_texto("-");
         }
-        kernel_texto(" E=");
+        kernel_texto(" | vezes(Exec/Pronto/Bloq)=");
         kernel_num(registros[i].entradas_em[EXECUTANDO]);
-        kernel_texto(" P=");
+        kernel_texto("/");
         kernel_num(registros[i].entradas_em[PRONTO]);
-        kernel_texto(" B=");
+        kernel_texto("/");
         kernel_num(registros[i].entradas_em[BLOQUEADO]);
         if (registros[i].vivo) {
-            kernel_texto(" (vivo)");
+            kernel_texto(" [vivo]");
         }
         kernel_texto("\n");
     }
-    kernel_texto("SO t=");
+    kernel_texto("\nResumo do SO:\n");
+    kernel_texto("- Tempo total: ");
     kernel_tempo(tempo());
-    kernel_texto(" ocioso=");
-    /* ocioso_total e' em ticks, converte para instrucoes */
+    kernel_texto(" instrucoes | Ocioso: ");
     kernel_tempo(ocioso_total);
-    kernel_texto(" irq r=");
-    kernel_num(int_relogio);
-    kernel_texto(" s=");
-    kernel_num(int_syscalls);
-    kernel_texto(" c=");
-    kernel_num(int_console);
-    kernel_texto(" x=");
-    kernel_num(int_excecoes);
-    kernel_texto(" pre=");
-    kernel_num(preemp_total);
-    kernel_texto(" proc=");
+    kernel_texto(" instrucoes\n");
+    kernel_texto("- Processos criados: ");
     kernel_num(proximo_pid - 1);
+    kernel_texto(" | Preempcoes: ");
+    kernel_num(preemp_total);
+    kernel_texto("\n");
+    kernel_texto("- Interrupcoes: relogio=");
+    kernel_num(int_relogio);
+    kernel_texto(", syscalls=");
+    kernel_num(int_syscalls);
+    kernel_texto(", console=");
+    kernel_num(int_console);
+    kernel_texto(", excecoes=");
+    kernel_num(int_excecoes);
     kernel_texto("\n");
     if (registros_descartados > 0) {
         kernel_texto("AVISO: ");
         kernel_num(registros_descartados);
         kernel_texto(" registros descartados (tabela cheia)\n");
     }
-    kernel_texto("irq por vetor:");
+    kernel_texto("- Por vetor:");
     for (i = 0; i < 16; i++) {
         if (int_tipo[i] != 0) {
             kernel_texto(" v");
             kernel_num(i);
+            if (i == 1) kernel_texto("(viol_seg)");
+            else if (i == 2) kernel_texto("(inst_priv)");
+            else if (i == 3) kernel_texto("(div_zero)");
+            else if (i == 4) kernel_texto("(inst_ileg)");
+            else if (i == 5) kernel_texto("(falta_pag)");
+            else if (i == 7) kernel_texto("(syscall)");
+            else if (i == 8) kernel_texto("(console)");
+            else if (i == 10) kernel_texto("(relogio)");
             kernel_texto("=");
             kernel_num(int_tipo[i]);
         }
     }
     kernel_texto("\n");
+}
+
+int fracao_quantum(int t_exec, int q)
+{
+    while (q > 127) {
+        q = q / 2;
+        t_exec = t_exec / 2;
+    }
+    return t_exec * ESCALA / q;
 }
 
 void so_escalona(int *quadro)
@@ -767,11 +654,10 @@ void so_escalona(int *quadro)
     if (interrompido >= 0) {
         salva_quadro(interrompido, quadro);
         if (processos[interrompido].estado == EXECUTANDO) {
-            /* prioridade: prio = (prio + t_exec/t_quantum)/2 em ponto fixo */
             t_exec = quantum_atual - quantum_restante;
             processos[interrompido].prioridade =
                 (processos[interrompido].prioridade +
-                 t_exec * ESCALA / quantum_atual) / 2;
+                 fracao_quantum(t_exec, quantum_atual)) / 2;
             muda_estado(interrompido, PRONTO);
             fila_insere(interrompido);
             processos[interrompido].preemp = processos[interrompido].preemp + 1;
@@ -780,7 +666,7 @@ void so_escalona(int *quadro)
             t_exec = quantum_atual - quantum_restante;
             processos[interrompido].prioridade =
                 (processos[interrompido].prioridade +
-                 t_exec * ESCALA / quantum_atual) / 2;
+                 fracao_quantum(t_exec, quantum_atual)) / 2;
         }
     }
 
@@ -854,7 +740,6 @@ void so_excecao(int *quadro, int vetor)
     if (vetor >= 0 && vetor < 16) {
         int_tipo[vetor] = int_tipo[vetor] + 1;
     }
-    /* s0 (sr) e a palavra 8 do quadro; falha em supervisor nao e do processo. */
     if (quadro[8] & 0x8000) {
         kernel_texto("\nPANICO: excecao no kernel v");
         kernel_num(vetor);
@@ -883,7 +768,6 @@ void so_excecao(int *quadro, int vetor)
     arquiva(culpado);
     desbloqueia_espera(processos[culpado].pid);
     if (processos[culpado].pid == pid_init) {
-        /* o enunciado pede o relatorio "quando o init morrer", tambem quando ele morre por excecao. */
         so_relatorio();
         so_sem_processos = 1;
     }
@@ -909,6 +793,7 @@ void inicializa(int *quadro_boot)
     n_registros = 0;
     registros_descartados = 0;
     pid_init = 0;
+    relatorio_impresso = 0;
     escalonador_prioridade = 0;
     quantum_atual = QUANTUM;
     quantum_restante = quantum_atual;
@@ -923,7 +808,6 @@ void inicializa(int *quadro_boot)
         int_tipo[i] = 0;
     }
 
-    /* Politica, quantum e intervalo vem de config.h - fonte unica para o relatorio e para o hardware. */
     so_configura_escalonador(POLITICA, QUANTUM, INTERVALO);
 
     so_cria_proc((int) init, 0, PRIORIDADE_PADRAO);
