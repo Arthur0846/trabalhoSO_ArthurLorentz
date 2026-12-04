@@ -72,6 +72,20 @@ A carga principal para comparação é o processo `p6` (`u4.c`, 5 páginas de c�
 | **`13`** | `391` / `p6 f=377` / `384` / `1368000` | `391` / `p6 f=377` / `384` / `1736000` | **Limite mínimo** (12 dados + 1 código) |
 | `12` | Falha (`EXCECAO v5 pid=1 ip=30`) | Falha (`EXCECAO v5 pid=1 ip=30`) | Insuficiente (0 quadros livres p/ código) |
 
+### Faltas atendidas por processo em cada configuração
+
+Os vetores abaixo seguem a ordem PID 1, PID 2, PID 3, PID 4, PID 5 e PID 6. Cada vetor soma o total de faltas atendidas da respectiva execução. Nas execuções com 12 quadros, os valores são parciais, registrados até a exceção v5 no PID 1, IP 30; o PID 6 ainda não havia iniciado.
+
+- INTERVALO = 4000, Q = 20: FIFO [3, 1, 1, 1, 1, 5]; LRU [3, 1, 1, 1, 1, 5].
+- INTERVALO = 4000, Q = 16: FIFO [5, 1, 1, 1, 1, 6]; LRU [5, 1, 1, 1, 1, 5].
+- INTERVALO = 4000, Q = 15: FIFO [5, 1, 1, 1, 1, 29]; LRU [5, 1, 1, 1, 1, 27].
+- INTERVALO = 4000, Q = 14: FIFO [6, 1, 1, 1, 1, 154]; LRU [5, 1, 1, 1, 1, 143].
+- INTERVALO = 4000, Q = 13: FIFO [10, 1, 1, 1, 1, 377]; LRU [10, 1, 1, 1, 1, 377].
+- INTERVALO = 4000, Q = 12 (execuções interrompidas): FIFO [7, 1, 1, 1, 1, 0]; LRU [5, 1, 1, 1, 1, 0].
+- INTERVALO = 16000, Q = 14: FIFO [6, 1, 1, 1, 1, 154]; LRU [5, 1, 1, 1, 1, 108].
+
+O registro completo, incluindo resultado, faltas por PID, substituições e tempo total de cada execução, está em t3/resultados/MATRIZ_FIFO_LRU.txt; a mesma matriz também foi incluída como apêndice deste PDF.
+
 ## 3. Análise dos resultados
 
 1. **Limite mínimo de quadros (`Q = 13`):** como `init` (`5` quadros de dados) permanece vivo aguardando `u4` (`7` quadros de dados), o mínimo de quadros de dados residentes simultâneos é `12`. Com `Q = 13`, resta exatamente `1` quadro compartilhado para código, causando *thrashing* (`391` faltas e `384` substituições), mas ainda permitindo a conclusão de todos os processos. Com `Q = 12`, ao tentar retomar `init` após criar `u4`, não há nenhum quadro substituível disponível e o sistema encerra `init` por falta de página (`EXCECAO v5 pid=1 ip=30`).
