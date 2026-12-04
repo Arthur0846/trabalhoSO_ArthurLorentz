@@ -157,6 +157,17 @@ O relatório de implementação, experimentos e métricas está em [`t3/RELATORI
 
 Os Makefiles esperam `bios_mancha/`, `compilador_c/` e `simulador_completo/` na raiz do repositório, além de `gcc` e `make`. A execução interativa usa `ncurses`. Essas pastas do projeto Mancha são dependências externas ao trabalho versionado; os fontes originais não são alterados.
 
+Para compilar o T2 e o T3, disponibilize `bios_mancha/`, `compilador_c/` e
+`simulador_completo/` na raiz deste repositório. Se os fontes estiverem em
+outro diretório, é possível criar links simbólicos a partir da raiz:
+
+```sh
+MANCHA="/caminho/para/mancha"
+ln -s "$MANCHA/bios_mancha" bios_mancha
+ln -s "$MANCHA/compilador_c" compilador_c
+ln -s "$MANCHA/simulador_completo" simulador_completo
+```
+
 ### Como compilar e executar a versão principal
 
 A partir da raiz deste repositório:
