@@ -1,0 +1,27 @@
+T3I
+A1 A1 p1=2 p2=3
+W
+EXCECAO v1 pid=4 ip=106
+F
+EXCECAO v5 pid=5 ip=122
+U8
+FIM
+
+=== RELATORIO DO SO ===
+Intervalo do relogio: 4000 instrucoes/tick
+
+Processos (tempos em instrucoes):
+PID 2 | vida=16000 | exec=8000 | pronto=8000 | bloq=0 | faltas=1 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
+PID 3 | vida=20000 | exec=8000 | pronto=12000 | bloq=0 | faltas=1 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
+PID 4 | vida=12000 | exec=4000 | pronto=8000 | bloq=0 | faltas=1 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
+PID 5 | vida=12000 | exec=4000 | pronto=8000 | bloq=0 | faltas=1 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=1/1/0
+PID 6 | vida=304000 | exec=300000 | pronto=4000 | bloq=0 | faltas=5 | preempcoes=18 | resp_media=- | vezes(Exec/Pronto/Bloq)=19/19/0
+PID 1 | vida=384000 | exec=60000 | pronto=24000 | bloq=300000 | faltas=3 | preempcoes=3 | resp_media=0 | vezes(Exec/Pronto/Bloq)=5/5/1
+
+Resumo do SO:
+- Tempo total: 384000 instrucoes | Ocioso: 0 instrucoes
+- Processos criados: 6 | Preempcoes: 21
+- Quadros fixos: maximo_simultaneo=7
+- Interrupcoes: relogio=96, syscalls=43, console=0, excecoes=2
+- Por vetor: v1(viol_seg)=1 v5(falta_pag)=13 v7(syscall)=43 v10(relogio)=96
+- Paginacao: algoritmo=LRU | limite_quadros=16 | faltas_atendidas=12 | substituicoes=0 | substituicoes_codigo=0 | substituicoes_copia_dados=0 | writebacks=0

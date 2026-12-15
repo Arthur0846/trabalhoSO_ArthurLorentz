@@ -1,100 +1,310 @@
 Matriz de execuções experimentais do T3
 Fonte: runner headless; campos extraídos: conclusão/exceção, métricas do PID 6, tempo total, resumo de paginação e faltas atendidas por PID.
+Configuração: POLITICA=0, QUANTUM=4; FIFO (SUBST=0), LRU (SUBST=1). Tempos em instruções.
+Os dados abaixo vêm da versão corrigida do kernel. PID 6 é o u4; os arquivos brutos e os hashes do setor 0 estão em resultados/quadros_corrigidos/.
 
 === SUBST=0 QUADROS=20 INTERVALO=4000 ===
+EXCECAO v1 pid=4 ip=106
+EXCECAO v5 pid=5 ip=122
 FIM
-PID 6 | vida=176000 | exec=172000 | pronto=4000 | bloq=0 | faltas=5 | preempcoes=10 | resp_media=- | vezes(Exec/Pronto/Bloq)=11/11/0
-- Tempo total: 240000 instrucoes | Ocioso: 0 instrucoes
-- Paginacao: algoritmo=FIFO | limite_quadros=20 | faltas_atendidas=12 | substituicoes=0 | writebacks=0
+PID 6 | vida=172000 | exec=168000 | pronto=4000 | bloq=0 | faltas=5 | preempcoes=10 | resp_media=- | vezes(Exec/Pronto/Bloq)=11/11/0
+- Tempo total: 236000 instrucoes | Ocioso: 0 instrucoes
+- Quadros fixos: maximo_simultaneo=7
+- Paginacao: algoritmo=FIFO | limite_quadros=20 | faltas_atendidas=12 | substituicoes=0 | substituicoes_codigo=0 | substituicoes_copia_dados=0 | writebacks=0
+- Faltas atendidas por PID (ordem PID 1 a PID 6): [3, 1, 1, 1, 1, 5]
+
+=== SUBST=0 QUADROS=19 INTERVALO=4000 ===
+EXCECAO v1 pid=4 ip=106
+EXCECAO v5 pid=5 ip=122
+FIM
+PID 6 | vida=172000 | exec=168000 | pronto=4000 | bloq=0 | faltas=5 | preempcoes=10 | resp_media=- | vezes(Exec/Pronto/Bloq)=11/11/0
+- Tempo total: 236000 instrucoes | Ocioso: 0 instrucoes
+- Quadros fixos: maximo_simultaneo=7
+- Paginacao: algoritmo=FIFO | limite_quadros=19 | faltas_atendidas=12 | substituicoes=0 | substituicoes_codigo=0 | substituicoes_copia_dados=0 | writebacks=0
+- Faltas atendidas por PID (ordem PID 1 a PID 6): [3, 1, 1, 1, 1, 5]
+
+=== SUBST=0 QUADROS=18 INTERVALO=4000 ===
+EXCECAO v1 pid=4 ip=106
+EXCECAO v5 pid=5 ip=122
+FIM
+PID 6 | vida=172000 | exec=168000 | pronto=4000 | bloq=0 | faltas=5 | preempcoes=10 | resp_media=- | vezes(Exec/Pronto/Bloq)=11/11/0
+- Tempo total: 236000 instrucoes | Ocioso: 0 instrucoes
+- Quadros fixos: maximo_simultaneo=7
+- Paginacao: algoritmo=FIFO | limite_quadros=18 | faltas_atendidas=12 | substituicoes=0 | substituicoes_codigo=0 | substituicoes_copia_dados=0 | writebacks=0
+- Faltas atendidas por PID (ordem PID 1 a PID 6): [3, 1, 1, 1, 1, 5]
+
+=== SUBST=0 QUADROS=17 INTERVALO=4000 ===
+EXCECAO v1 pid=4 ip=106
+EXCECAO v5 pid=5 ip=122
+FIM
+PID 6 | vida=172000 | exec=168000 | pronto=4000 | bloq=0 | faltas=5 | preempcoes=10 | resp_media=- | vezes(Exec/Pronto/Bloq)=11/11/0
+- Tempo total: 236000 instrucoes | Ocioso: 0 instrucoes
+- Quadros fixos: maximo_simultaneo=7
+- Paginacao: algoritmo=FIFO | limite_quadros=17 | faltas_atendidas=12 | substituicoes=0 | substituicoes_codigo=0 | substituicoes_copia_dados=0 | writebacks=0
 - Faltas atendidas por PID (ordem PID 1 a PID 6): [3, 1, 1, 1, 1, 5]
 
 === SUBST=0 QUADROS=16 INTERVALO=4000 ===
+EXCECAO v1 pid=4 ip=106
+EXCECAO v5 pid=5 ip=122
 FIM
-PID 6 | vida=184000 | exec=180000 | pronto=4000 | bloq=0 | faltas=6 | preempcoes=11 | resp_media=- | vezes(Exec/Pronto/Bloq)=12/12/0
-- Tempo total: 248000 instrucoes | Ocioso: 0 instrucoes
-- Paginacao: algoritmo=FIFO | limite_quadros=16 | faltas_atendidas=15 | substituicoes=5 | writebacks=0
-- Faltas atendidas por PID (ordem PID 1 a PID 6): [5, 1, 1, 1, 1, 6]
+PID 6 | vida=172000 | exec=168000 | pronto=4000 | bloq=0 | faltas=5 | preempcoes=10 | resp_media=- | vezes(Exec/Pronto/Bloq)=11/11/0
+- Tempo total: 236000 instrucoes | Ocioso: 0 instrucoes
+- Quadros fixos: maximo_simultaneo=7
+- Paginacao: algoritmo=FIFO | limite_quadros=16 | faltas_atendidas=12 | substituicoes=0 | substituicoes_codigo=0 | substituicoes_copia_dados=0 | writebacks=0
+- Faltas atendidas por PID (ordem PID 1 a PID 6): [3, 1, 1, 1, 1, 5]
 
 === SUBST=0 QUADROS=15 INTERVALO=4000 ===
+EXCECAO v1 pid=4 ip=106
+EXCECAO v5 pid=5 ip=122
 FIM
-PID 6 | vida=264000 | exec=260000 | pronto=4000 | bloq=0 | faltas=29 | preempcoes=16 | resp_media=- | vezes(Exec/Pronto/Bloq)=17/17/0
-- Tempo total: 328000 instrucoes | Ocioso: 0 instrucoes
-- Paginacao: algoritmo=FIFO | limite_quadros=15 | faltas_atendidas=38 | substituicoes=29 | writebacks=0
-- Faltas atendidas por PID (ordem PID 1 a PID 6): [5, 1, 1, 1, 1, 29]
+PID 6 | vida=172000 | exec=168000 | pronto=4000 | bloq=0 | faltas=5 | preempcoes=10 | resp_media=- | vezes(Exec/Pronto/Bloq)=11/11/0
+- Tempo total: 236000 instrucoes | Ocioso: 0 instrucoes
+- Quadros fixos: maximo_simultaneo=7
+- Paginacao: algoritmo=FIFO | limite_quadros=15 | faltas_atendidas=12 | substituicoes=0 | substituicoes_codigo=0 | substituicoes_copia_dados=0 | writebacks=0
+- Faltas atendidas por PID (ordem PID 1 a PID 6): [3, 1, 1, 1, 1, 5]
 
 === SUBST=0 QUADROS=14 INTERVALO=4000 ===
+EXCECAO v1 pid=4 ip=106
+EXCECAO v5 pid=5 ip=122
 FIM
-PID 6 | vida=660000 | exec=652000 | pronto=8000 | bloq=0 | faltas=154 | preempcoes=40 | resp_media=- | vezes(Exec/Pronto/Bloq)=41/41/0
-- Tempo total: 724000 instrucoes | Ocioso: 0 instrucoes
-- Paginacao: algoritmo=FIFO | limite_quadros=14 | faltas_atendidas=164 | substituicoes=156 | writebacks=0
-- Faltas atendidas por PID (ordem PID 1 a PID 6): [6, 1, 1, 1, 1, 154]
+PID 6 | vida=172000 | exec=168000 | pronto=4000 | bloq=0 | faltas=5 | preempcoes=10 | resp_media=- | vezes(Exec/Pronto/Bloq)=11/11/0
+- Tempo total: 236000 instrucoes | Ocioso: 0 instrucoes
+- Quadros fixos: maximo_simultaneo=7
+- Paginacao: algoritmo=FIFO | limite_quadros=14 | faltas_atendidas=12 | substituicoes=0 | substituicoes_codigo=0 | substituicoes_copia_dados=0 | writebacks=0
+- Faltas atendidas por PID (ordem PID 1 a PID 6): [3, 1, 1, 1, 1, 5]
 
 === SUBST=0 QUADROS=13 INTERVALO=4000 ===
+EXCECAO v1 pid=4 ip=106
+EXCECAO v5 pid=5 ip=122
 FIM
-PID 6 | vida=1300000 | exec=1284000 | pronto=16000 | bloq=0 | faltas=377 | preempcoes=80 | resp_media=- | vezes(Exec/Pronto/Bloq)=81/81/0
-- Tempo total: 1368000 instrucoes | Ocioso: 0 instrucoes
-- Paginacao: algoritmo=FIFO | limite_quadros=13 | faltas_atendidas=391 | substituicoes=384 | writebacks=0
-- Faltas atendidas por PID (ordem PID 1 a PID 6): [10, 1, 1, 1, 1, 377]
+PID 6 | vida=172000 | exec=168000 | pronto=4000 | bloq=0 | faltas=5 | preempcoes=10 | resp_media=- | vezes(Exec/Pronto/Bloq)=11/11/0
+- Tempo total: 236000 instrucoes | Ocioso: 0 instrucoes
+- Quadros fixos: maximo_simultaneo=7
+- Paginacao: algoritmo=FIFO | limite_quadros=13 | faltas_atendidas=12 | substituicoes=0 | substituicoes_codigo=0 | substituicoes_copia_dados=0 | writebacks=0
+- Faltas atendidas por PID (ordem PID 1 a PID 6): [3, 1, 1, 1, 1, 5]
 
 === SUBST=0 QUADROS=12 INTERVALO=4000 ===
-EXCECAO v5 pid=1 ip=30
-PID 6 | vida=4000 | exec=0 | pronto=4000 | bloq=0 | faltas=0 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=0/1/0 [vivo]
-- Tempo total: 68000 instrucoes | Ocioso: 0 instrucoes
-- Paginacao: algoritmo=FIFO | limite_quadros=12 | faltas_atendidas=11 | substituicoes=7 | writebacks=0
-- Faltas atendidas por PID (ordem PID 1 a PID 6): [7, 1, 1, 1, 1, 0]
+EXCECAO v1 pid=4 ip=106
+EXCECAO v5 pid=5 ip=122
+FIM
+PID 6 | vida=176000 | exec=172000 | pronto=4000 | bloq=0 | faltas=5 | preempcoes=10 | resp_media=- | vezes(Exec/Pronto/Bloq)=11/11/0
+- Tempo total: 240000 instrucoes | Ocioso: 0 instrucoes
+- Quadros fixos: maximo_simultaneo=7
+- Paginacao: algoritmo=FIFO | limite_quadros=12 | faltas_atendidas=13 | substituicoes=1 | substituicoes_codigo=1 | substituicoes_copia_dados=0 | writebacks=0
+- Faltas atendidas por PID (ordem PID 1 a PID 6): [4, 1, 1, 1, 1, 5]
+
+=== SUBST=0 QUADROS=11 INTERVALO=4000 ===
+EXCECAO v1 pid=4 ip=106
+EXCECAO v5 pid=5 ip=122
+FIM
+PID 6 | vida=176000 | exec=172000 | pronto=4000 | bloq=0 | faltas=5 | preempcoes=10 | resp_media=- | vezes(Exec/Pronto/Bloq)=11/11/0
+- Tempo total: 244000 instrucoes | Ocioso: 0 instrucoes
+- Quadros fixos: maximo_simultaneo=7
+- Paginacao: algoritmo=FIFO | limite_quadros=11 | faltas_atendidas=13 | substituicoes=2 | substituicoes_codigo=2 | substituicoes_copia_dados=0 | writebacks=0
+- Faltas atendidas por PID (ordem PID 1 a PID 6): [4, 1, 1, 1, 1, 5]
+
+=== SUBST=0 QUADROS=10 INTERVALO=4000 ===
+EXCECAO v1 pid=4 ip=106
+EXCECAO v5 pid=5 ip=122
+FIM
+PID 6 | vida=176000 | exec=172000 | pronto=4000 | bloq=0 | faltas=5 | preempcoes=10 | resp_media=- | vezes(Exec/Pronto/Bloq)=11/11/0
+- Tempo total: 244000 instrucoes | Ocioso: 0 instrucoes
+- Quadros fixos: maximo_simultaneo=7
+- Paginacao: algoritmo=FIFO | limite_quadros=10 | faltas_atendidas=14 | substituicoes=3 | substituicoes_codigo=3 | substituicoes_copia_dados=0 | writebacks=0
+- Faltas atendidas por PID (ordem PID 1 a PID 6): [5, 1, 1, 1, 1, 5]
+
+=== SUBST=0 QUADROS=9 INTERVALO=4000 ===
+EXCECAO v1 pid=4 ip=106
+EXCECAO v5 pid=5 ip=122
+FIM
+PID 6 | vida=176000 | exec=172000 | pronto=4000 | bloq=0 | faltas=6 | preempcoes=10 | resp_media=- | vezes(Exec/Pronto/Bloq)=11/11/0
+- Tempo total: 240000 instrucoes | Ocioso: 0 instrucoes
+- Quadros fixos: maximo_simultaneo=7
+- Paginacao: algoritmo=FIFO | limite_quadros=9 | faltas_atendidas=16 | substituicoes=6 | substituicoes_codigo=6 | substituicoes_copia_dados=0 | writebacks=0
+- Faltas atendidas por PID (ordem PID 1 a PID 6): [6, 1, 1, 1, 1, 6]
+
+=== SUBST=0 QUADROS=8 INTERVALO=4000 ===
+EXCECAO v1 pid=4 ip=106
+EXCECAO v5 pid=5 ip=122
+FIM
+PID 6 | vida=232000 | exec=228000 | pronto=4000 | bloq=0 | faltas=29 | preempcoes=14 | resp_media=- | vezes(Exec/Pronto/Bloq)=15/15/0
+- Tempo total: 304000 instrucoes | Ocioso: 0 instrucoes
+- Quadros fixos: maximo_simultaneo=7
+- Paginacao: algoritmo=FIFO | limite_quadros=8 | faltas_atendidas=41 | substituicoes=32 | substituicoes_codigo=32 | substituicoes_copia_dados=0 | writebacks=0
+- Faltas atendidas por PID (ordem PID 1 a PID 6): [8, 1, 1, 1, 1, 29]
+
+=== SUBST=0 QUADROS=7 INTERVALO=4000 ===
+EXCECAO v5 pid=2 ip=0
+EXCECAO v1 pid=4 ip=106
+EXCECAO v5 pid=5 ip=122
+FIM
+PID 6 | vida=508000 | exec=496000 | pronto=12000 | bloq=0 | faltas=155 | preempcoes=31 | resp_media=- | vezes(Exec/Pronto/Bloq)=32/32/0
+- Tempo total: 588000 instrucoes | Ocioso: 0 instrucoes
+- Quadros fixos: maximo_simultaneo=7
+- Paginacao: algoritmo=FIFO | limite_quadros=7 | faltas_atendidas=172 | substituicoes=165 | substituicoes_codigo=165 | substituicoes_copia_dados=0 | writebacks=0
+- Faltas atendidas por PID (ordem PID 1 a PID 6): [14, 0, 1, 1, 1, 155]
 
 === SUBST=1 QUADROS=20 INTERVALO=4000 ===
+EXCECAO v1 pid=4 ip=106
+EXCECAO v5 pid=5 ip=122
+FIM
+PID 6 | vida=332000 | exec=328000 | pronto=4000 | bloq=0 | faltas=5 | preempcoes=20 | resp_media=- | vezes(Exec/Pronto/Bloq)=21/21/0
+- Tempo total: 408000 instrucoes | Ocioso: 0 instrucoes
+- Quadros fixos: maximo_simultaneo=7
+- Paginacao: algoritmo=LRU | limite_quadros=20 | faltas_atendidas=12 | substituicoes=0 | substituicoes_codigo=0 | substituicoes_copia_dados=0 | writebacks=0
+- Faltas atendidas por PID (ordem PID 1 a PID 6): [3, 1, 1, 1, 1, 5]
+
+=== SUBST=1 QUADROS=19 INTERVALO=4000 ===
+EXCECAO v1 pid=4 ip=106
+EXCECAO v5 pid=5 ip=122
+FIM
+PID 6 | vida=328000 | exec=324000 | pronto=4000 | bloq=0 | faltas=5 | preempcoes=20 | resp_media=- | vezes(Exec/Pronto/Bloq)=21/21/0
+- Tempo total: 408000 instrucoes | Ocioso: 0 instrucoes
+- Quadros fixos: maximo_simultaneo=7
+- Paginacao: algoritmo=LRU | limite_quadros=19 | faltas_atendidas=12 | substituicoes=0 | substituicoes_codigo=0 | substituicoes_copia_dados=0 | writebacks=0
+- Faltas atendidas por PID (ordem PID 1 a PID 6): [3, 1, 1, 1, 1, 5]
+
+=== SUBST=1 QUADROS=18 INTERVALO=4000 ===
+EXCECAO v1 pid=4 ip=106
+EXCECAO v5 pid=5 ip=122
 FIM
 PID 6 | vida=320000 | exec=316000 | pronto=4000 | bloq=0 | faltas=5 | preempcoes=19 | resp_media=- | vezes(Exec/Pronto/Bloq)=20/20/0
-- Tempo total: 404000 instrucoes | Ocioso: 0 instrucoes
-- Paginacao: algoritmo=LRU | limite_quadros=20 | faltas_atendidas=12 | substituicoes=0 | writebacks=0
+- Tempo total: 400000 instrucoes | Ocioso: 0 instrucoes
+- Quadros fixos: maximo_simultaneo=7
+- Paginacao: algoritmo=LRU | limite_quadros=18 | faltas_atendidas=12 | substituicoes=0 | substituicoes_codigo=0 | substituicoes_copia_dados=0 | writebacks=0
+- Faltas atendidas por PID (ordem PID 1 a PID 6): [3, 1, 1, 1, 1, 5]
+
+=== SUBST=1 QUADROS=17 INTERVALO=4000 ===
+EXCECAO v1 pid=4 ip=106
+EXCECAO v5 pid=5 ip=122
+FIM
+PID 6 | vida=312000 | exec=308000 | pronto=4000 | bloq=0 | faltas=5 | preempcoes=19 | resp_media=- | vezes(Exec/Pronto/Bloq)=20/20/0
+- Tempo total: 388000 instrucoes | Ocioso: 0 instrucoes
+- Quadros fixos: maximo_simultaneo=7
+- Paginacao: algoritmo=LRU | limite_quadros=17 | faltas_atendidas=12 | substituicoes=0 | substituicoes_codigo=0 | substituicoes_copia_dados=0 | writebacks=0
 - Faltas atendidas por PID (ordem PID 1 a PID 6): [3, 1, 1, 1, 1, 5]
 
 === SUBST=1 QUADROS=16 INTERVALO=4000 ===
+EXCECAO v1 pid=4 ip=106
+EXCECAO v5 pid=5 ip=122
+FIM
+PID 6 | vida=304000 | exec=300000 | pronto=4000 | bloq=0 | faltas=5 | preempcoes=18 | resp_media=- | vezes(Exec/Pronto/Bloq)=19/19/0
+- Tempo total: 384000 instrucoes | Ocioso: 0 instrucoes
+- Quadros fixos: maximo_simultaneo=7
+- Paginacao: algoritmo=LRU | limite_quadros=16 | faltas_atendidas=12 | substituicoes=0 | substituicoes_codigo=0 | substituicoes_copia_dados=0 | writebacks=0
+- Faltas atendidas por PID (ordem PID 1 a PID 6): [3, 1, 1, 1, 1, 5]
+
+=== SUBST=1 QUADROS=15 INTERVALO=4000 ===
+EXCECAO v1 pid=4 ip=106
+EXCECAO v5 pid=5 ip=122
+FIM
+PID 6 | vida=304000 | exec=300000 | pronto=4000 | bloq=0 | faltas=5 | preempcoes=18 | resp_media=- | vezes(Exec/Pronto/Bloq)=19/19/0
+- Tempo total: 380000 instrucoes | Ocioso: 0 instrucoes
+- Quadros fixos: maximo_simultaneo=7
+- Paginacao: algoritmo=LRU | limite_quadros=15 | faltas_atendidas=12 | substituicoes=0 | substituicoes_codigo=0 | substituicoes_copia_dados=0 | writebacks=0
+- Faltas atendidas por PID (ordem PID 1 a PID 6): [3, 1, 1, 1, 1, 5]
+
+=== SUBST=1 QUADROS=14 INTERVALO=4000 ===
+EXCECAO v1 pid=4 ip=106
+EXCECAO v5 pid=5 ip=122
+FIM
+PID 6 | vida=300000 | exec=296000 | pronto=4000 | bloq=0 | faltas=5 | preempcoes=18 | resp_media=- | vezes(Exec/Pronto/Bloq)=19/19/0
+- Tempo total: 388000 instrucoes | Ocioso: 0 instrucoes
+- Quadros fixos: maximo_simultaneo=7
+- Paginacao: algoritmo=LRU | limite_quadros=14 | faltas_atendidas=12 | substituicoes=0 | substituicoes_codigo=0 | substituicoes_copia_dados=0 | writebacks=0
+- Faltas atendidas por PID (ordem PID 1 a PID 6): [3, 1, 1, 1, 1, 5]
+
+=== SUBST=1 QUADROS=13 INTERVALO=4000 ===
+EXCECAO v1 pid=4 ip=106
+EXCECAO v5 pid=5 ip=122
+FIM
+PID 6 | vida=296000 | exec=292000 | pronto=4000 | bloq=0 | faltas=5 | preempcoes=18 | resp_media=- | vezes(Exec/Pronto/Bloq)=19/19/0
+- Tempo total: 372000 instrucoes | Ocioso: 0 instrucoes
+- Quadros fixos: maximo_simultaneo=7
+- Paginacao: algoritmo=LRU | limite_quadros=13 | faltas_atendidas=12 | substituicoes=0 | substituicoes_codigo=0 | substituicoes_copia_dados=0 | writebacks=0
+- Faltas atendidas por PID (ordem PID 1 a PID 6): [3, 1, 1, 1, 1, 5]
+
+=== SUBST=1 QUADROS=12 INTERVALO=4000 ===
+EXCECAO v1 pid=4 ip=106
+EXCECAO v5 pid=5 ip=122
+FIM
+PID 6 | vida=288000 | exec=284000 | pronto=4000 | bloq=0 | faltas=5 | preempcoes=17 | resp_media=- | vezes(Exec/Pronto/Bloq)=18/18/0
+- Tempo total: 364000 instrucoes | Ocioso: 0 instrucoes
+- Quadros fixos: maximo_simultaneo=7
+- Paginacao: algoritmo=LRU | limite_quadros=12 | faltas_atendidas=13 | substituicoes=1 | substituicoes_codigo=1 | substituicoes_copia_dados=0 | writebacks=0
+- Faltas atendidas por PID (ordem PID 1 a PID 6): [4, 1, 1, 1, 1, 5]
+
+=== SUBST=1 QUADROS=11 INTERVALO=4000 ===
+EXCECAO v1 pid=4 ip=106
+EXCECAO v5 pid=5 ip=122
 FIM
 PID 6 | vida=272000 | exec=268000 | pronto=4000 | bloq=0 | faltas=5 | preempcoes=16 | resp_media=- | vezes(Exec/Pronto/Bloq)=17/17/0
 - Tempo total: 352000 instrucoes | Ocioso: 0 instrucoes
-- Paginacao: algoritmo=LRU | limite_quadros=16 | faltas_atendidas=14 | substituicoes=4 | writebacks=0
+- Quadros fixos: maximo_simultaneo=7
+- Paginacao: algoritmo=LRU | limite_quadros=11 | faltas_atendidas=13 | substituicoes=2 | substituicoes_codigo=2 | substituicoes_copia_dados=0 | writebacks=0
+- Faltas atendidas por PID (ordem PID 1 a PID 6): [4, 1, 1, 1, 1, 5]
+
+=== SUBST=1 QUADROS=10 INTERVALO=4000 ===
+EXCECAO v1 pid=4 ip=106
+EXCECAO v5 pid=5 ip=122
+FIM
+PID 6 | vida=256000 | exec=252000 | pronto=4000 | bloq=0 | faltas=5 | preempcoes=15 | resp_media=- | vezes(Exec/Pronto/Bloq)=16/16/0
+- Tempo total: 324000 instrucoes | Ocioso: 0 instrucoes
+- Quadros fixos: maximo_simultaneo=7
+- Paginacao: algoritmo=LRU | limite_quadros=10 | faltas_atendidas=14 | substituicoes=3 | substituicoes_codigo=3 | substituicoes_copia_dados=0 | writebacks=0
 - Faltas atendidas por PID (ordem PID 1 a PID 6): [5, 1, 1, 1, 1, 5]
 
-=== SUBST=1 QUADROS=15 INTERVALO=4000 ===
+=== SUBST=1 QUADROS=9 INTERVALO=4000 ===
+EXCECAO v1 pid=4 ip=106
+EXCECAO v5 pid=5 ip=122
 FIM
-PID 6 | vida=368000 | exec=364000 | pronto=4000 | bloq=0 | faltas=27 | preempcoes=22 | resp_media=- | vezes(Exec/Pronto/Bloq)=23/23/0
-- Tempo total: 452000 instrucoes | Ocioso: 0 instrucoes
-- Paginacao: algoritmo=LRU | limite_quadros=15 | faltas_atendidas=36 | substituicoes=27 | writebacks=0
-- Faltas atendidas por PID (ordem PID 1 a PID 6): [5, 1, 1, 1, 1, 27]
+PID 6 | vida=256000 | exec=252000 | pronto=4000 | bloq=0 | faltas=9 | preempcoes=15 | resp_media=- | vezes(Exec/Pronto/Bloq)=16/16/0
+- Tempo total: 336000 instrucoes | Ocioso: 0 instrucoes
+- Quadros fixos: maximo_simultaneo=7
+- Paginacao: algoritmo=LRU | limite_quadros=9 | faltas_atendidas=19 | substituicoes=9 | substituicoes_codigo=9 | substituicoes_copia_dados=0 | writebacks=0
+- Faltas atendidas por PID (ordem PID 1 a PID 6): [6, 1, 1, 1, 1, 9]
 
-=== SUBST=1 QUADROS=14 INTERVALO=4000 ===
+=== SUBST=1 QUADROS=8 INTERVALO=4000 ===
+EXCECAO v1 pid=4 ip=106
+EXCECAO v5 pid=5 ip=122
 FIM
-PID 6 | vida=840000 | exec=836000 | pronto=4000 | bloq=0 | faltas=143 | preempcoes=52 | resp_media=- | vezes(Exec/Pronto/Bloq)=53/53/0
-- Tempo total: 920000 instrucoes | Ocioso: 0 instrucoes
-- Paginacao: algoritmo=LRU | limite_quadros=14 | faltas_atendidas=152 | substituicoes=144 | writebacks=0
-- Faltas atendidas por PID (ordem PID 1 a PID 6): [5, 1, 1, 1, 1, 143]
+PID 6 | vida=360000 | exec=356000 | pronto=4000 | bloq=0 | faltas=47 | preempcoes=22 | resp_media=- | vezes(Exec/Pronto/Bloq)=23/23/0
+- Tempo total: 432000 instrucoes | Ocioso: 0 instrucoes
+- Quadros fixos: maximo_simultaneo=7
+- Paginacao: algoritmo=LRU | limite_quadros=8 | faltas_atendidas=59 | substituicoes=50 | substituicoes_codigo=50 | substituicoes_copia_dados=0 | writebacks=0
+- Faltas atendidas por PID (ordem PID 1 a PID 6): [8, 1, 1, 1, 1, 47]
 
-=== SUBST=1 QUADROS=13 INTERVALO=4000 ===
+=== SUBST=1 QUADROS=7 INTERVALO=4000 ===
+EXCECAO v5 pid=2 ip=0
+EXCECAO v1 pid=4 ip=106
+EXCECAO v5 pid=5 ip=122
 FIM
-PID 6 | vida=1656000 | exec=1636000 | pronto=20000 | bloq=0 | faltas=377 | preempcoes=102 | resp_media=- | vezes(Exec/Pronto/Bloq)=103/103/0
-- Tempo total: 1736000 instrucoes | Ocioso: 0 instrucoes
-- Paginacao: algoritmo=LRU | limite_quadros=13 | faltas_atendidas=391 | substituicoes=384 | writebacks=0
-- Faltas atendidas por PID (ordem PID 1 a PID 6): [10, 1, 1, 1, 1, 377]
-
-=== SUBST=1 QUADROS=12 INTERVALO=4000 ===
-EXCECAO v5 pid=1 ip=30
-PID 6 | vida=4000 | exec=0 | pronto=4000 | bloq=0 | faltas=0 | preempcoes=0 | resp_media=- | vezes(Exec/Pronto/Bloq)=0/1/0 [vivo]
-- Tempo total: 84000 instrucoes | Ocioso: 0 instrucoes
-- Paginacao: algoritmo=LRU | limite_quadros=12 | faltas_atendidas=9 | substituicoes=5 | writebacks=0
-- Faltas atendidas por PID (ordem PID 1 a PID 6): [5, 1, 1, 1, 1, 0]
+PID 6 | vida=496000 | exec=488000 | pronto=8000 | bloq=0 | faltas=111 | preempcoes=30 | resp_media=- | vezes(Exec/Pronto/Bloq)=31/31/0
+- Tempo total: 572000 instrucoes | Ocioso: 0 instrucoes
+- Quadros fixos: maximo_simultaneo=7
+- Paginacao: algoritmo=LRU | limite_quadros=7 | faltas_atendidas=127 | substituicoes=120 | substituicoes_codigo=120 | substituicoes_copia_dados=0 | writebacks=0
+- Faltas atendidas por PID (ordem PID 1 a PID 6): [13, 0, 1, 1, 1, 111]
 
 === SUBST=0 QUADROS=14 INTERVALO=16000 ===
+EXCECAO v1 pid=4 ip=106
+EXCECAO v5 pid=5 ip=122
 FIM
-PID 6 | vida=544000 | exec=528000 | pronto=16000 | bloq=0 | faltas=154 | preempcoes=8 | resp_media=- | vezes(Exec/Pronto/Bloq)=9/9/0
-- Tempo total: 704000 instrucoes | Ocioso: 0 instrucoes
-- Paginacao: algoritmo=FIFO | limite_quadros=14 | faltas_atendidas=164 | substituicoes=156 | writebacks=0
-- Faltas atendidas por PID (ordem PID 1 a PID 6): [6, 1, 1, 1, 1, 154]
+PID 6 | vida=144000 | exec=128000 | pronto=16000 | bloq=0 | faltas=5 | preempcoes=2 | resp_media=- | vezes(Exec/Pronto/Bloq)=3/3/0
+- Tempo total: 320000 instrucoes | Ocioso: 0 instrucoes
+- Quadros fixos: maximo_simultaneo=7
+- Paginacao: algoritmo=FIFO | limite_quadros=14 | faltas_atendidas=12 | substituicoes=0 | substituicoes_codigo=0 | substituicoes_copia_dados=0 | writebacks=0
+- Faltas atendidas por PID (ordem PID 1 a PID 6): [3, 1, 1, 1, 1, 5]
 
 === SUBST=1 QUADROS=14 INTERVALO=16000 ===
+EXCECAO v1 pid=4 ip=106
+EXCECAO v5 pid=5 ip=122
 FIM
-PID 6 | vida=464000 | exec=448000 | pronto=16000 | bloq=0 | faltas=108 | preempcoes=7 | resp_media=- | vezes(Exec/Pronto/Bloq)=8/8/0
-- Tempo total: 640000 instrucoes | Ocioso: 0 instrucoes
-- Paginacao: algoritmo=LRU | limite_quadros=14 | faltas_atendidas=117 | substituicoes=109 | writebacks=0
-- Faltas atendidas por PID (ordem PID 1 a PID 6): [5, 1, 1, 1, 1, 108]
+PID 6 | vida=176000 | exec=160000 | pronto=16000 | bloq=0 | faltas=5 | preempcoes=2 | resp_media=- | vezes(Exec/Pronto/Bloq)=3/3/0
+- Tempo total: 352000 instrucoes | Ocioso: 0 instrucoes
+- Quadros fixos: maximo_simultaneo=7
+- Paginacao: algoritmo=LRU | limite_quadros=14 | faltas_atendidas=12 | substituicoes=0 | substituicoes_codigo=0 | substituicoes_copia_dados=0 | writebacks=0
+- Faltas atendidas por PID (ordem PID 1 a PID 6): [3, 1, 1, 1, 1, 5]
+
+Execuções: 28 configurações com INTERVALO=4000 e 2 com INTERVALO=16000.
+Setor 0: 30 comparações; todos os hashes antes/depois são iguais (017ee751a3611c09f9c012695fc7453089a2e4fcca6a8a56f032c0a811e97b8b).
+Q=7 falha ao carregar o primeiro u1; Q=8 é o menor limite testado que conclui a carga principal.

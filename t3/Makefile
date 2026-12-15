@@ -11,7 +11,7 @@ MCC      = $(TOOLS)/mcc
 MONTADOR = $(TOOLS)/montador
 MOB2BIN  = $(TOOLS)/mob2bin
 SIM      = $(TOOLS)/simulador
-
+SIM_LARGO = $(BUILD)/simulador_largo
 MCC_SRC = $(COMP_SRC)/pre.c $(COMP_SRC)/lexer.c $(COMP_SRC)/tipos.c \
           $(COMP_SRC)/simbolos.c $(COMP_SRC)/parser.c $(COMP_SRC)/main.c
 MCC_HDR = $(wildcard $(COMP_SRC)/*.h)
@@ -54,9 +54,20 @@ $(TOOLS)/simulador: $(wildcard $(SIM_SRC)/*.c) $(wildcard $(SIM_SRC)/*.h) | $(TO
 		$(SIM_SRC)/instrucao.c $(SIM_SRC)/objeto.c $(SIM_SRC)/memoria.c \
 		$(SIM_SRC)/tela.c -lcurses
 
+simulador-largo: $(SIM_LARGO)
+
+$(BUILD)/tela_larga.c: $(SIM_SRC)/tela.c | $(BUILD)
+	sed 's/^#define CONSOLE_LINHAS .*/#define CONSOLE_LINHAS 60/' $< > $@
+
+$(SIM_LARGO): $(BUILD)/tela_larga.c $(wildcard $(SIM_SRC)/*.c) $(wildcard $(SIM_SRC)/*.h)
+	gcc -std=gnu11 -Wall -Wextra -g -I$(SIM_SRC) -o $@ \
+		$(SIM_SRC)/main.c $(SIM_SRC)/cpu.c $(SIM_SRC)/dispositivos.c \
+		$(SIM_SRC)/instrucao.c $(SIM_SRC)/objeto.c $(SIM_SRC)/memoria.c \
+		$(BUILD)/tela_larga.c -lcurses
+
 tools: $(TOOLS)/mcc $(TOOLS)/montador $(TOOLS)/mob2bin $(TOOLS)/simulador
 
-$(BUILD)/config.h: FORCE | $(BUILD)
+$(BUILD)/config.h: FORCE $(BUILD)/init.mob $(BUILD)/u1.mob $(BUILD)/u2.mob $(BUILD)/u3.mob $(BUILD)/u4.mob | $(BUILD)
 	@printf '#ifndef CONFIG_H\n#define CONFIG_H\n' > $@.tmp
 	@printf '#define POLITICA %s\n#define QUANTUM %s\n#define INTERVALO %s\n' \
 		'$(POLITICA)' '$(QUANTUM)' '$(INTERVALO)' >> $@.tmp
@@ -66,6 +77,8 @@ $(BUILD)/config.h: FORCE | $(BUILD)
 	@printf '#define PROG2_FACE 0\n#define PROG2_TRILHA 0\n#define PROG2_SETOR %s\n#define PROG2_PAGINAS %s\n' '$(PROG2_SETOR)' '$(PROG2_PAGINAS)' >> $@.tmp
 	@printf '#define PROG3_FACE 0\n#define PROG3_TRILHA 0\n#define PROG3_SETOR %s\n#define PROG3_PAGINAS %s\n' '$(PROG3_SETOR)' '$(PROG3_PAGINAS)' >> $@.tmp
 	@printf '#define PROG4_FACE 0\n#define PROG4_TRILHA 0\n#define PROG4_SETOR %s\n#define PROG4_PAGINAS %s\n' '$(PROG4_SETOR)' '$(PROG4_PAGINAS)' >> $@.tmp
+	@awk -f $(SRC)/gera_dados_config.awk $(BUILD)/init.mob $(BUILD)/u1.mob $(BUILD)/u2.mob $(BUILD)/u3.mob $(BUILD)/u4.mob >> $@.tmp
+	@printf '#define PROG2_PAGINA_RO_EXTRA 0\n' >> $@.tmp
 	@printf '#endif\n' >> $@.tmp
 	@cmp -s $@.tmp $@ && rm -f $@.tmp || mv -f $@.tmp $@
 
@@ -116,7 +129,10 @@ $(BUILD)/disco.img: $(BUILD)/init.bin $(BUILD)/u1.bin $(BUILD)/u2.bin $(BUILD)/u
 run: $(BUILD)/kernel.mob $(BUILD)/disco.img $(SIM)
 	$(SIM) $(BUILD)/kernel.mob -D $(BUILD)/disco.img
 
+
+run-largo: $(BUILD)/kernel.mob $(BUILD)/disco.img $(SIM_LARGO)
+	$(SIM_LARGO) $(BUILD)/kernel.mob -D $(BUILD)/disco.img
 clean:
 	rm -rf $(BUILD)
 
-.PHONY: all clean tools run FORCE
+.PHONY: all clean tools run run-largo simulador-largo FORCE
