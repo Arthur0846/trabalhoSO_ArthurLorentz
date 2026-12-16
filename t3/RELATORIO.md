@@ -20,6 +20,7 @@ t3/
     MATRIZ_FIFO_LRU.txt   matriz instrumentada FIFO/LRU de Q=7..20 e comparação do setor 0
     TESTE_SEGMENTACAO.txt saída do cenário separado de falha de segmentação
     TESTE_GLOBAIS.txt     saída do teste de variáveis globais (GLOB1 GLOB1)
+    TESTE_PILHA.txt       saída do teste de endereço e escrita na pilha
   src/
     kernel.c           gerenciador de quadros, tabelas de páginas, carga sob demanda, FIFO/LRU e escalonador
     ponte.asm          inicialização, trampolins de syscall/relógio/exceções e janela de acesso físico
@@ -34,6 +35,7 @@ t3/
     seg_init.c         init isolado do cenário de falhas de proteção
     seg_fora.c         escrita em página de dados não atribuída (gera exceção v5)
     teste_globais.c    teste manual de variáveis globais graváveis (imprime GLOB1)
+    teste_pilha.c      teste manual do endereço virtual e da escrita na pilha
   build/               artefatos gerados (não versionado)
 ```
 
@@ -43,7 +45,7 @@ t3/
 - A carga completa está disponível em `t3/parte1/`, compilada com `CARGA_TOTAL=1`.
 - A versão principal de `t3/` usa carregamento sob demanda da Parte II.
 - **Espaço virtual próprio a partir de `0`:** todos os programas de usuário são compilados com `mcc` e montados isoladamente sem `.org`, iniciando em `ip = 0` via `ponte_usuario.asm` (`jmp _f_main`) com `SR = 0x4000` (`S=0`, `P=1`, `I=0`, `D=0`) e `s4` apontando para `processos[slot].pt`.
-- **Mapeamento e proteção:** as entradas `0..n_cod-1` mapeiam páginas de código como somente leitura (`PT_RO`, tipo `1`), sob demanda na versão principal. Na metade de dados, são carregadas na criação apenas as páginas que contêm registros `D` no `.mob`, como cópias privadas e graváveis (tipo `3`); a tabela de configuração é gerada a partir dos binários e valida que essas páginas sejam contíguas. O `u2` também recebe um alias somente leitura da página `0` para que sua escrita de teste gere `v1`. A página gravável fica na VPN `n_cod`; a pilha ocupa a última página virtual de dados, VPN `127` (entrada `255`). Ambas iniciam como `PT_RW_DIRTY` (tipo `3`) e ficam residentes e fixas. O `sp` inicial é `0`; como o `push` decrementa antes de gravar, a primeira escrita ocorre em `0xFFFE`. A VPN `126` permanece ausente, então o estouro gera `v5`.
+- **Mapeamento e proteção:** as entradas `0..n_cod-1` mapeiam páginas de código como somente leitura (`PT_RO`, tipo `1`), sob demanda na versão principal. Na metade de dados, são carregadas na criação apenas as páginas que contêm registros `D` no `.mob`, como cópias privadas e graváveis (tipo `3`); a tabela de configuração é gerada a partir dos binários e valida que essas páginas sejam contíguas. O `u2` também recebe um alias somente leitura da página `0` para que sua escrita de teste gere `v1`. A página gravável fica na VPN `n_cod`. A pilha tem um quadro físico próprio por processo e ocupa a última página virtual de dados: `ULTIMA_PAGINA_DADOS` vale `127`, que é mapeada na entrada `255`. O `sp` inicial usa `SP_INICIAL_PILHA`, definido como `0`, o topo exclusivo `0x10000` representado no registrador de 16 bits. Como o `push` decrementa o `sp` em 2 antes de gravar, a primeira escrita ocorre em `0xFFFE`, no fim da página `0xFE00..0xFFFF`. A VPN `126` permanece ausente, então o estouro gera `v5`.
 
 #### Verificação da proteção e teste de falha de segmentação
 
@@ -117,6 +119,10 @@ Em Q=14 com INTERVALO=16000, FIFO e LRU tiveram 12 faltas, 5 delas em `u4`, e ne
 ### Teste de variáveis globais
 
 Para validar que as páginas `D` são graváveis, foi usado `usuario/teste_globais.c` (variável global `int contador` e ponteiro global inicializado `char *msg`), executado no lugar do `u1`: cada instância imprime `GLOB1`, indicando que a escrita na global é aceita e que cada processo tem sua própria cópia. A saída bruta está em `resultados/TESTE_GLOBAIS.txt`. Nesta execução manual o máximo simultâneo de quadros fixos foi 9, pois a carga incluiu duas instâncias desse programa; o pico 7 da matriz refere-se à carga padrão. Antes da correção (páginas `D` em tipo `1`) o mesmo programa terminava com `EXCECAO v1`.
+
+### Teste do endereço da pilha
+
+`usuario/teste_pilha.c` foi compilado no lugar de `u1` em uma cópia de build isolada. Cada instância imprime o endereço de uma variável local, grava `0x04D2` por esse endereço e imprime o valor lido. As duas instâncias produziram `FFFC 04D2`, confirmando que a variável local fica na última página de dados e que a escrita e leitura funcionam. A saída completa, incluindo o restante do cenário principal, está em `resultados/TESTE_PILHA.txt`.
 
 ## 4. Como reproduzir
 

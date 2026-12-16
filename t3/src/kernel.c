@@ -22,12 +22,15 @@
 #define PRIORIDADE_PADRAO (ESCALA / 2)
 
 #define PAG_TAM 512
+#define PAGINAS_VIRTUAIS_DADOS 128
 #define PAG_ENTRADAS 256
 #define QUADROS_MEMORIA 2048
 #define QUADROS_RESERVADOS 128
 
 #define DADOS_PAGINAS 1
 #define PILHA_PAGINAS 1
+#define ULTIMA_PAGINA_DADOS 127
+#define SP_INICIAL_PILHA 0
 #define MAX_COD_PAGINAS 32
 #define MAX_DAD_PAGINAS 40
 
@@ -738,7 +741,7 @@ int cria_processo_do_programa(int prog, int arg, int prioridade)
     for (i = 0; i < DADOS_PAGINAS; i++) {
         int pag;
         pag = programas[prog].paginas + i;
-        if (pag >= 128 - PILHA_PAGINAS) { rollback_criacao(slot); return -1; }
+        if (pag >= PAGINAS_VIRTUAIS_DADOS - PILHA_PAGINAS) { rollback_criacao(slot); return -1; }
         qd = aloca_quadro_info(1, slot, 128 + pag, -1);
         if (qd < 0) { rollback_criacao(slot); return -1; }
         processos[slot].quadros_dados[processos[slot].n_dad] = qd;
@@ -749,7 +752,7 @@ int cria_processo_do_programa(int prog, int arg, int prioridade)
 
     for (i = 0; i < PILHA_PAGINAS; i++) {
         int pag;
-        pag = 127 - i;
+        pag = ULTIMA_PAGINA_DADOS - i;
         qd = aloca_quadro_info(1, slot, 128 + pag, -1);
         if (qd < 0) { rollback_criacao(slot); return -1; }
         processos[slot].quadros_dados[processos[slot].n_dad] = qd;
@@ -762,7 +765,7 @@ int cria_processo_do_programa(int prog, int arg, int prioridade)
         processos[slot].quadro[i] = 0;
     }
     processos[slot].quadro[0] = arg;
-    processos[slot].quadro[6] = 0;
+    processos[slot].quadro[6] = SP_INICIAL_PILHA;
     processos[slot].quadro[7] = 0;
     processos[slot].quadro[8] = SR_USUARIO_PAG;
     processos[slot].quadro[12] = (int) processos[slot].pt;
